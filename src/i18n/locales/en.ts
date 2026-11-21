@@ -37,7 +37,7 @@ export const en: Translations = {
     shaping: "Shaping",
     intoRealProjects: "into Real Projects",
     thatDeliverResults: "that Deliver Results",
-    bio: "Hi, I'm Odilson, I build web & mobile apps that turns visitors into customers.",
+    bio: "Hi, I'm Odilson, I build digital products that turn visitors into customers.",
     cta: "See My Work",
   },
   words: wordCycle("Ideas", "Concepts", "Designs", "Code"),
@@ -227,7 +227,7 @@ export const en: Translations = {
       },
       {
         name: "Cosy Joseph",
-        role: "President of the Chamber of Commerce and Industry of the Southern of Haiti",
+        role: "President of CCIS | Vice President of CCIH",
         review:
           "Odilson built the public website of the Chamber of Commerce and Industry of the South. He took the time to understand how the chamber serves businesses in southern Haiti, then delivered a site our members and partners can actually use: who we are, our members, publications, events, and how to join. The site is available in French, Haitian Creole, and English. He is serious, attentive, and he delivers.",
         imgPath: "/images/profile-pictures/cosy.jpg",
@@ -241,7 +241,7 @@ export const en: Translations = {
       },
       {
         name: "Simeus Myhel",
-        role: "CEO of FinansIA",
+        role: "Founder and CEO of FinansIA",
         review:
           "Odilson was a pleasure to work with. He understood our requirements perfectly and delivered a website that exceeded our expectations. His skills in both frontend and backend dev are top-notch.",
         imgPath: "images/profile-pictures/mythel.png",

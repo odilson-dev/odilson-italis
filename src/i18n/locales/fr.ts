@@ -37,7 +37,7 @@ export const fr: Translations = {
     shaping: "Transformer",
     intoRealProjects: "en Projets Concrets",
     thatDeliverResults: "qui Génèrent des Résultats",
-    bio: "Salut, je suis Odilson. Je crée des applications web et mobiles qui transforment les visiteurs en clients.",
+    bio: "Salut, je suis Odilson. Je construis des produits digitaux qui change vos visiteurs en clients.",
     cta: "Voir mes projets",
   },
   words: wordCycle("Idées", "Concepts", "Designs", "Code"),
@@ -236,7 +236,7 @@ export const fr: Translations = {
       },
       {
         name: "Cosy Joseph",
-        role: "Présidente de la Chambre de Commerce et d'Industrie du Sud d'Haiti",
+        role: "Présidente de la CCIS | Vice Présidente de la CCIH ",
         review:
           "Odilson a réalisé le site public de la Chambre de Commerce et d'Industrie du Sud. Il a pris le temps de comprendre comment la chambre accompagne les entreprises du Grand Sud, puis il a livré un site que nos membres et partenaires peuvent vraiment utiliser : qui nous sommes, nos membres, les publications, les événements et comment adhérer. Le site est disponible en français, en créole haïtien et en anglais. Il est sérieux, attentif, et il livre.",
         imgPath: "/images/profile-pictures/cosy.jpg",
@@ -250,7 +250,7 @@ export const fr: Translations = {
       },
       {
         name: "Simeus Mythel",
-        role: "PDG de FinansIA",
+        role: "Fondateur et PDG de FinansIA",
         review:
           "Odilson a été un plaisir à travailler. Il a parfaitement compris nos besoins et livré un site qui a dépassé nos attentes. Ses compétences en front-end et back-end sont excellentes.",
         imgPath: "images/profile-pictures/mythel.png",

@@ -6,14 +6,16 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type MouseEvent,
   type PointerEvent,
 } from "react";
-import { useMediaQuery } from "react-responsive";
+import { useQuery } from "convex/react";
 import GlowCard from "../components/GlowCard";
 import TitleHeader from "../components/TitleHeader";
 import type { Testimonial } from "../constants/types";
 import { useLocale } from "../i18n/LocaleContext";
+import { api } from "../../convex/_generated/api";
 
 const HOLD_DELAY_MS = 450;
 /** Two sets is enough for a seamless CSS loop; higher values explode DOM size. */
@@ -58,7 +60,15 @@ const TestimonialCard = ({
     >
       <div className="flex items-center gap-3">
         <div className="size-12 shrink-0 overflow-hidden rounded-full border border-white-50/20">
-          <Image src={testimonial.imgPath} alt="" width={48} height={48} draggable={false} className="size-full object-cover object-center" />
+          <Image
+            src={testimonial.imgPath}
+            alt=""
+            width={48}
+            height={48}
+            draggable={false}
+            className="size-full object-cover object-center"
+            unoptimized={testimonial.imgPath.startsWith("http")}
+          />
         </div>
         <div>
           <p className="font-bold">{testimonial.name}</p>
@@ -155,26 +165,44 @@ const MarqueeColumn = ({
   );
 };
 
+function subscribeColumnCount(onStoreChange: () => void) {
+  const mqLg = window.matchMedia("(min-width: 1024px)");
+  const mqMd = window.matchMedia("(min-width: 768px)");
+  mqLg.addEventListener("change", onStoreChange);
+  mqMd.addEventListener("change", onStoreChange);
+  return () => {
+    mqLg.removeEventListener("change", onStoreChange);
+    mqMd.removeEventListener("change", onStoreChange);
+  };
+}
+
+function getColumnCount() {
+  if (window.matchMedia("(min-width: 1024px)").matches) return 3;
+  if (window.matchMedia("(min-width: 768px)").matches) return 2;
+  return 1;
+}
+
+function getServerColumnCount() {
+  return 1;
+}
+
 const Testimonials = () => {
-  const { t } = useLocale();
-  const testimonials = t.testimonials.items;
-  const [mounted, setMounted] = useState(false);
-  const isLg = useMediaQuery({
-    query: "(min-width: 1024px)",
-    defaultMatches: false,
-  });
-  const isMd = useMediaQuery({
-    query: "(min-width: 768px)",
-    defaultMatches: false,
-  });
+  const { t, locale } = useLocale();
+  const published = useQuery(api.testimonials.listPublished);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const testimonials: Testimonial[] = (published ?? []).map((item) => ({
+    name: item.name,
+    role: item.role[locale] || item.role.en,
+    review: item.review[locale] || item.review.en,
+    imgPath: item.resolvedImageUrl ?? "/images/profile-pictures/joberno.jpeg",
+  }));
 
-  // Keep SSR + first client paint on 1 column so media queries cannot
-  // reshuffle cards during hydration.
-  const columnCount = !mounted ? 1 : isLg ? 3 : isMd ? 2 : 1;
+  // SSR and hydration use 1 column; client then upgrades without a mismatch.
+  const columnCount = useSyncExternalStore(
+    subscribeColumnCount,
+    getColumnCount,
+    getServerColumnCount,
+  );
   const columns = splitIntoColumns(testimonials, columnCount);
   const directions: Array<"up" | "down"> =
     columnCount === 1
@@ -188,28 +216,32 @@ const Testimonials = () => {
       <div className="w-full md:px-10 px-5">
         <TitleHeader title={t.testimonials.title} sub={t.testimonials.sub} />
 
-        <div className="mt-10 sm:mt-16">
-          <div className="testimonials-marquee-viewport h-[clamp(560px,75vh,960px)] overflow-hidden">
-            <div
-              className={`h-full min-h-0 ${
-                columnCount === 1
-                  ? ""
-                  : columnCount === 2
-                    ? "grid grid-cols-2 gap-5 *:min-h-0"
-                    : "grid grid-cols-3 gap-6 *:min-h-0"
-              }`}
-            >
-              {columns.map((items, index) => (
-                <MarqueeColumn
-                  key={index}
-                  items={items}
-                  direction={directions[index] ?? "up"}
-                  columnIndex={index}
-                />
-              ))}
+        {published === undefined ? (
+          <p className="mt-10 text-white-50 sm:mt-16">...</p>
+        ) : testimonials.length === 0 ? null : (
+          <div className="mt-10 sm:mt-16">
+            <div className="testimonials-marquee-viewport h-[clamp(560px,75vh,960px)] overflow-hidden">
+              <div
+                className={`h-full min-h-0 ${
+                  columnCount === 1
+                    ? ""
+                    : columnCount === 2
+                      ? "grid grid-cols-2 gap-5 *:min-h-0"
+                      : "grid grid-cols-3 gap-6 *:min-h-0"
+                }`}
+              >
+                {columns.map((items, index) => (
+                  <MarqueeColumn
+                    key={index}
+                    items={items}
+                    direction={directions[index] ?? "up"}
+                    columnIndex={index}
+                  />
+                ))}
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
     </section>
   );

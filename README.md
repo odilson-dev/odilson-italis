@@ -37,9 +37,44 @@ Fill in EmailJS and site URL values in `.env.local`.
 
 ### Development
 
+Run the Next.js app and Convex backend (two terminals):
+
 ```bash
 pnpm dev
+pnpm dev:backend
 ```
+
+### Admin dashboard
+
+Auth uses **username + password** via Convex Auth (no email verification for now).
+
+1. Open `/admin/login`. If the database has no admin yet, signup is shown automatically.
+2. Create the account, then you are signed in immediately.
+3. After that, only login is available.
+
+Only one admin user can exist.
+
+#### Projects CMS (Wave 1)
+
+1. Open `/admin/projects`.
+2. If the list is empty, click **Importer les projets actuels** once (seeds the 3 current portfolio projects).
+3. Create, edit, reorder, publish/unpublish, or delete projects.
+4. Upload a new cover image when editing (Convex File Storage). Until you upload, seeded projects keep their `/images/...` paths.
+5. The public Work section reads published projects from Convex (EN/FR via the site locale toggle).
+
+#### Experience CMS (Wave 2)
+
+1. Open `/admin/experience`.
+2. If empty, click **Importer les experiences actuelles** once.
+3. Create, edit, reorder, publish/unpublish, or delete entries (card image + logo uploads supported).
+4. The public Experience section reads published entries from Convex.
+
+#### Testimonials CMS (Wave 3)
+
+1. Open `/admin/testimonials`.
+2. If empty, click **Importer les temoignages actuels** once.
+3. Create, edit, reorder, publish/unpublish, or delete entries (photo upload supported).
+4. The public Testimonials marquee reads published entries from Convex.
 
 ### Production build
 

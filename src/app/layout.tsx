@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Providers from "@/components/Providers";
+import { ConvexAuthNextjsServerProvider } from "@/lib/convexAuth";
 import "./globals.css";
 
 const siteUrl =
@@ -103,7 +105,11 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
-        <Providers>{children}</Providers>
+        <Suspense>
+          <ConvexAuthNextjsServerProvider>
+            <Providers>{children}</Providers>
+          </ConvexAuthNextjsServerProvider>
+        </Suspense>
       </body>
     </html>
   );

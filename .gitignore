@@ -15,6 +15,7 @@ dist-ssr
 out
 *.tsbuildinfo
 *.local
+.convex-tmp
 
 .env
 .env*.local

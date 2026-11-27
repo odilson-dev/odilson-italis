@@ -35,7 +35,7 @@ export default function ImageUploadField({
     <div>
       <label>{label}</label>
       {previewUrl ? (
-        <div className="relative mb-3 h-40 w-full overflow-hidden rounded-xl border border-[var(--admin-border)] bg-black/[0.03]">
+        <div className="relative mb-3 h-40 w-full overflow-hidden rounded-xl border border-[var(--admin-border)] bg-[var(--admin-hover)]">
           {previewUrl.startsWith("blob:") ? (
             // Local preview before save; next/image does not support blob URLs.
             // eslint-disable-next-line @next/next/no-img-element

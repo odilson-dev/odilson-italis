@@ -38,8 +38,8 @@ const modules = [
     href: "/admin/skills",
   },
   {
-    title: "Communaute",
-    description: "Highlight Coding Club, galerie et activite GitHub.",
+    title: "Galerie",
+    description: "Photos de la galerie et activite GitHub.",
     href: "/admin/community",
   },
   {

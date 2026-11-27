@@ -31,7 +31,7 @@ export const en: Translations = {
     { name: "Experience", link: "#experience" },
     { name: "Skills", link: "#skills" },
     { name: "Certifications", link: "#certifications" },
-    { name: "Community", link: "#community" },
+    { name: "Gallery", link: "#gallery" },
   ],
   hero: {
     shaping: "Shaping",

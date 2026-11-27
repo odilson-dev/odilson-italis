@@ -31,7 +31,7 @@ export const fr: Translations = {
     { name: "Expérience", link: "#experience" },
     { name: "Compétences", link: "#skills" },
     { name: "Certifications", link: "#certifications" },
-    { name: "Communauté", link: "#community" },
+    { name: "Galerie", link: "#gallery" },
   ],
   hero: {
     shaping: "Transformer",

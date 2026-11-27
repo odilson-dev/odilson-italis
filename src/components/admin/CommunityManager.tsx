@@ -72,9 +72,9 @@ export default function CommunityManager() {
     <div className="admin-stack">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="admin-card-title">Communaute</h2>
+          <h2 className="admin-card-title">Galerie</h2>
           <p className="admin-card-copy">
-            Gerer le highlight Coding Club et la galerie photo.
+            Gerer les photos de la galerie et le compte GitHub affiche.
           </p>
         </div>
         {needsSeed ? (

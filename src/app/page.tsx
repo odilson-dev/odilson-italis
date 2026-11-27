@@ -2,11 +2,12 @@ import AnimatedCounter from "@/components/AnimatedCounter";
 import NavBar from "@/components/NavBar";
 import About from "@/sections/About";
 import Certifications from "@/sections/Certifications";
-import Community from "@/sections/Community";
 import Contact from "@/sections/Contact";
 import Experience from "@/sections/experience";
 import FeatureCards from "@/sections/FeatureCard";
 import Footer from "@/sections/Footer";
+import Gallery from "@/sections/Gallery";
+import GithubActivity from "@/sections/GithubActivity";
 import Hero from "@/sections/hero";
 import AppShowcase from "@/sections/showcase-section";
 import TechStack from "@/sections/TechStack";
@@ -25,7 +26,8 @@ export default function HomePage() {
       <TechStack />
       <Testimonials />
       <Certifications />
-      <Community />
+      <Gallery />
+      <GithubActivity />
       <Contact />
       <Footer />
     </>

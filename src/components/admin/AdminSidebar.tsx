@@ -30,7 +30,7 @@ const navItems = [
     icon: Award,
   },
   { href: "/admin/skills", label: "Competences", icon: Wrench },
-  { href: "/admin/community", label: "Communaute", icon: Users },
+  { href: "/admin/community", label: "Galerie", icon: Users },
   { href: "/admin/settings", label: "Parametres", icon: Settings },
 ];
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdminThemeToggle } from "./AdminTheme";
 import SignOutButton from "./SignOutButton";
 
 export default function AdminTopBar() {
@@ -9,6 +10,7 @@ export default function AdminTopBar() {
         <h1 className="admin-topbar-title">Gestion du portfolio</h1>
       </div>
       <div className="admin-topbar-actions">
+        <AdminThemeToggle />
         <Link href="/" className="admin-btn-ghost" target="_blank">
           Voir le site
         </Link>

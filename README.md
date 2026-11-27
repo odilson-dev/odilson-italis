@@ -97,12 +97,12 @@ Only one admin user can exist.
 3. Manage the tech-stack grid and the three ability cards (EN/FR, image upload, order, publish).
 4. Public Skills and Feature cards read from Convex.
 
-#### Community CMS (Wave 7)
+#### Gallery CMS (Wave 7)
 
 1. Open `/admin/community`.
 2. If empty, click **Importer le contenu actuel** once.
-3. Edit the Coding Club highlight, manage gallery photos (one featured), and GitHub username/URL.
-4. The public Community section reads from Convex (falls back to locale data while loading).
+3. Manage gallery photos and GitHub username/URL.
+4. Public **Galerie** (`#gallery`) shows a React.dev-style marquee; **GitHub** (`#github`) is a separate section.
 
 #### Settings CMS (Wave 8)
 

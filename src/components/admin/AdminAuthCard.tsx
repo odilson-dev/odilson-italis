@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { AdminThemeProvider, AdminThemeToggle } from "./AdminTheme";
 
 export default function AdminAuthCard({
   title,
@@ -10,7 +11,10 @@ export default function AdminAuthCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className="admin-root admin-login-page">
+    <AdminThemeProvider className="admin-login-page">
+      <div className="admin-login-theme">
+        <AdminThemeToggle />
+      </div>
       <div className="admin-login-card">
         <div className="admin-login-header">
           <div className="admin-login-avatar">
@@ -30,6 +34,6 @@ export default function AdminAuthCard({
         </div>
         {children}
       </div>
-    </div>
+    </AdminThemeProvider>
   );
 }

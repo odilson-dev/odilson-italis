@@ -96,7 +96,7 @@ const About = () => {
                   <>
                     {" "}
                     <a
-                      href="#community"
+                      href="#gallery"
                       className="text-white font-bold underline-offset-2 hover:text-white-50 transition-colors"
                     >
                       {communityLink}

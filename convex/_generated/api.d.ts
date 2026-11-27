@@ -9,6 +9,8 @@
  */
 
 import type * as auth from "../auth.js";
+import type * as certifications from "../certifications.js";
+import type * as editorial from "../editorial.js";
 import type * as experiences from "../experiences.js";
 import type * as files from "../files.js";
 import type * as lib_auth from "../lib/auth.js";
@@ -26,6 +28,8 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
+  certifications: typeof certifications;
+  editorial: typeof editorial;
   experiences: typeof experiences;
   files: typeof files;
   "lib/auth": typeof lib_auth;

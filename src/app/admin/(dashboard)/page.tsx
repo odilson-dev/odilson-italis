@@ -26,9 +26,16 @@ const modules = [
     ready: true,
   },
   {
-    title: "Contenu editorial",
-    description: "Hero, a propos, compteurs, certifications et plus.",
-    ready: false,
+    title: "A propos / Hero",
+    description: "Hero, a propos et compteurs du site public.",
+    href: "/admin/about",
+    ready: true,
+  },
+  {
+    title: "Certifications",
+    description: "Gerer les certifications et leurs images.",
+    href: "/admin/certifications",
+    ready: true,
   },
 ];
 
@@ -38,18 +45,19 @@ export default function AdminDashboardPage() {
       <section className="admin-card">
         <h2 className="admin-card-title">Bienvenue</h2>
         <p className="admin-card-copy">
-          Authentification, Projets, Experience et Temoignages sont en place.
-          Les autres sections arriveront etape par etape.
+          Les modules Projets, Experience, Temoignages, Hero / A propos et
+          Certifications sont en place. Competences et Communaute arrivent
+          ensuite.
         </p>
         <div className="admin-card-actions flex flex-wrap gap-2">
           <Link href="/admin/projects" className="admin-btn-primary">
             Gerer les projets
           </Link>
-          <Link href="/admin/experience" className="admin-btn-ghost">
-            Gerer l&apos;experience
+          <Link href="/admin/certifications" className="admin-btn-ghost">
+            Certifications
           </Link>
-          <Link href="/admin/testimonials" className="admin-btn-ghost">
-            Gerer les temoignages
+          <Link href="/admin/about" className="admin-btn-ghost">
+            Hero / A propos
           </Link>
           <Link href="/" className="admin-btn-ghost" target="_blank">
             Ouvrir le site public

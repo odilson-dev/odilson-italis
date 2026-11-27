@@ -76,6 +76,20 @@ Only one admin user can exist.
 3. Create, edit, reorder, publish/unpublish, or delete entries (photo upload supported).
 4. The public Testimonials marquee reads published entries from Convex.
 
+#### Editorial CMS (Wave 4: Hero / About / Counters)
+
+1. Open `/admin/about`.
+2. If empty, click **Importer le contenu actuel** once.
+3. Edit hero copy, rotating words, about text/photo, and counter metrics.
+4. Public Hero, About, and counters read from Convex (with locale fallback to static i18n until seeded).
+
+#### Certifications CMS (Wave 5)
+
+1. Open `/admin/certifications`.
+2. If empty, click **Importer les certifications actuelles** once.
+3. Create, edit, reorder, publish/unpublish, or delete entries (image upload supported).
+4. The public Certifications section reads published entries from Convex.
+
 ### Production build
 
 ```bash

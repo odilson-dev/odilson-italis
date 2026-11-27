@@ -57,4 +57,90 @@ export default defineSchema({
   })
     .index("by_order", ["order"])
     .index("by_slug", ["slug"]),
+
+  /** Singleton editorial block for the hero headlines/bio/CTA. */
+  heroContent: defineTable({
+    key: v.literal("default"),
+    shaping: vLocalizedString,
+    intoRealProjects: vLocalizedString,
+    thatDeliverResults: vLocalizedString,
+    bio: vLocalizedString,
+    cta: vLocalizedString,
+    updatedAt: v.number(),
+  }).index("by_key", ["key"]),
+
+  heroWords: defineTable({
+    text: vLocalizedString,
+    imageStorageId: v.optional(v.id("_storage")),
+    imageUrl: v.optional(v.string()),
+    order: v.number(),
+    published: v.boolean(),
+    updatedAt: v.number(),
+  }).index("by_order", ["order"]),
+
+  /** Singleton editorial block for the About section. */
+  aboutContent: defineTable({
+    key: v.literal("default"),
+    title: vLocalizedString,
+    sub: vLocalizedString,
+    paragraphs: vLocalizedStringList,
+    communityLink: vLocalizedString,
+    communitySuffix: vLocalizedString,
+    viewWork: vLocalizedString,
+    /** Paragraph index after which the community link is injected (0-based). */
+    communityParagraphIndex: v.number(),
+    imageStorageId: v.optional(v.id("_storage")),
+    imageUrl: v.optional(v.string()),
+    updatedAt: v.number(),
+  }).index("by_key", ["key"]),
+
+  counterItems: defineTable({
+    value: v.number(),
+    suffix: v.string(),
+    label: vLocalizedString,
+    order: v.number(),
+    published: v.boolean(),
+    updatedAt: v.number(),
+  }).index("by_order", ["order"]),
+
+  certifications: defineTable({
+    slug: v.string(),
+    title: vLocalizedString,
+    issuer: vLocalizedString,
+    date: v.string(),
+    link: v.optional(v.string()),
+    imageStorageId: v.optional(v.id("_storage")),
+    imageUrl: v.optional(v.string()),
+    order: v.number(),
+    published: v.boolean(),
+    updatedAt: v.number(),
+  })
+    .index("by_order", ["order"])
+    .index("by_slug", ["slug"]),
+
+  skills: defineTable({
+    slug: v.string(),
+    name: vLocalizedString,
+    imageStorageId: v.optional(v.id("_storage")),
+    imageUrl: v.optional(v.string()),
+    level: v.optional(v.number()),
+    order: v.number(),
+    published: v.boolean(),
+    updatedAt: v.number(),
+  })
+    .index("by_order", ["order"])
+    .index("by_slug", ["slug"]),
+
+  abilities: defineTable({
+    slug: v.string(),
+    title: vLocalizedString,
+    description: vLocalizedString,
+    imageStorageId: v.optional(v.id("_storage")),
+    imageUrl: v.optional(v.string()),
+    order: v.number(),
+    published: v.boolean(),
+    updatedAt: v.number(),
+  })
+    .index("by_order", ["order"])
+    .index("by_slug", ["slug"]),
 });

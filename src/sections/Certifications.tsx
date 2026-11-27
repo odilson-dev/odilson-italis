@@ -6,31 +6,46 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Award, ExternalLink, ZoomIn } from "lucide-react";
+import { useQuery } from "convex/react";
 import { useMemo, useRef, useState } from "react";
 import ImageLightbox from "../components/ImageLightbox";
 import TitleHeader from "../components/TitleHeader";
-import { certifications } from "../constants";
+import { certifications as fallbackCertifications } from "../constants";
 import { useLocale } from "../i18n/LocaleContext";
+import { api } from "../../convex/_generated/api";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
 const Certifications = () => {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const published = useQuery(api.certifications.listPublished);
   const sectionRef = useRef<HTMLElement>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
+  // Keep static fallback only while Convex is loading.
+  const items =
+    published === undefined
+      ? fallbackCertifications
+      : published.map((cert) => ({
+          title: cert.title[locale] || cert.title.en,
+          issuer: cert.issuer[locale] || cert.issuer.en,
+          date: cert.date,
+          link: cert.link,
+          imgPath: cert.resolvedImageUrl ?? undefined,
+        }));
+
   const lightboxPhotos = useMemo(
     () =>
-      certifications
+      items
         .filter((cert) => Boolean(cert.imgPath))
         .map((cert) => ({
           src: cert.imgPath!,
           alt: cert.title,
-          caption: `${cert.title} — ${cert.issuer}`,
+          caption: `${cert.title}, ${cert.issuer}`,
         })),
-    [],
+    [items],
   );
 
   useGSAP(
@@ -48,7 +63,6 @@ const Certifications = () => {
           duration: 0.8,
           stagger: 0.15,
           ease: "power2.out",
-          // Keep cards visible until ScrollTrigger actually starts the tween
           immediateRender: false,
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -60,7 +74,6 @@ const Certifications = () => {
         },
       );
 
-      // Content above this section (images / 3D) shifts layout — refresh triggers
       const refresh = () => ScrollTrigger.refresh();
       window.addEventListener("load", refresh);
       const timeoutId = window.setTimeout(refresh, 400);
@@ -70,7 +83,10 @@ const Certifications = () => {
         window.clearTimeout(timeoutId);
       };
     },
-    { scope: sectionRef },
+    {
+      scope: sectionRef,
+      dependencies: [items.map((item) => item.title).join("|")],
+    },
   );
 
   return (
@@ -83,7 +99,7 @@ const Certifications = () => {
         <TitleHeader title={t.certifications.title} sub={t.certifications.sub} />
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-16">
-          {certifications.map((cert) => {
+          {items.map((cert) => {
             const photoIndex = lightboxPhotos.findIndex(
               (photo) => photo.src === cert.imgPath,
             );
@@ -103,7 +119,14 @@ const Certifications = () => {
                   disabled={!cert.imgPath}
                 >
                   {cert.imgPath ? (
-                    <Image src={cert.imgPath} alt={cert.title} fill sizes="(max-width:768px) 100vw, 33vw" className="object-contain p-2 group-hover:scale-105 transition-transform duration-700" />
+                    <Image
+                      src={cert.imgPath}
+                      alt={cert.title}
+                      fill
+                      sizes="(max-width:768px) 100vw, 33vw"
+                      className="object-contain p-2 group-hover:scale-105 transition-transform duration-700"
+                      unoptimized={cert.imgPath.startsWith("http")}
+                    />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
                       <Award className="w-16 h-16 text-white/20" />

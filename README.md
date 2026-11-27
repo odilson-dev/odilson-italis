@@ -104,6 +104,13 @@ Only one admin user can exist.
 3. Edit the Coding Club highlight, manage gallery photos (one featured), and GitHub username/URL.
 4. The public Community section reads from Convex (falls back to locale data while loading).
 
+#### Settings CMS (Wave 8)
+
+1. Open `/admin/settings`.
+2. If empty, click **Importer les parametres actuels** once.
+3. Edit display/legal name, bilingual role, resume URL, contact email/name, profile + contact images, and social links.
+4. NavBar, Footer, and Contact read identity/socials/contact destinations from Convex.
+
 ### Production build
 
 ```bash

@@ -170,4 +170,30 @@ export default defineSchema({
     published: v.boolean(),
     updatedAt: v.number(),
   }).index("by_order", ["order"]),
+
+  siteSettings: defineTable({
+    key: v.literal("default"),
+    displayName: v.string(),
+    legalName: v.string(),
+    role: vLocalizedString,
+    profileImageStorageId: v.optional(v.id("_storage")),
+    profileImageUrl: v.optional(v.string()),
+    contactImageStorageId: v.optional(v.id("_storage")),
+    contactImageUrl: v.optional(v.string()),
+    resumeUrl: v.string(),
+    contactEmail: v.string(),
+    contactToName: v.string(),
+    updatedAt: v.number(),
+  }).index("by_key", ["key"]),
+
+  socialLinks: defineTable({
+    key: v.string(),
+    label: v.string(),
+    url: v.string(),
+    order: v.number(),
+    published: v.boolean(),
+    updatedAt: v.number(),
+  })
+    .index("by_order", ["order"])
+    .index("by_key", ["key"]),
 });

@@ -18,6 +18,7 @@ import type * as lib_auth from "../lib/auth.js";
 import type * as lib_i18n from "../lib/i18n.js";
 import type * as lib_media from "../lib/media.js";
 import type * as projects from "../projects.js";
+import type * as settings from "../settings.js";
 import type * as skills from "../skills.js";
 import type * as testimonials from "../testimonials.js";
 import type * as users from "../users.js";
@@ -39,6 +40,7 @@ declare const fullApi: ApiFromModules<{
   "lib/i18n": typeof lib_i18n;
   "lib/media": typeof lib_media;
   projects: typeof projects;
+  settings: typeof settings;
   skills: typeof skills;
   testimonials: typeof testimonials;
   users: typeof users;

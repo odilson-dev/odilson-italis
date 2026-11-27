@@ -3,11 +3,36 @@
 import Image from "next/image";
 
 import { ArrowUp } from "lucide-react";
+import { useQuery } from "convex/react";
 import { socialImgs } from "../constants";
 import { useLocale } from "../i18n/LocaleContext";
+import { api } from "../../convex/_generated/api";
+import { getSocialIcon } from "../lib/socialIcons";
 
 const Footer = () => {
   const { t } = useLocale();
+  const settings = useQuery(api.settings.get);
+  const socials = useQuery(api.settings.listSocials);
+
+  const displayName = settings?.displayName ?? "Odilson Italis";
+  const legalName = settings?.legalName ?? "Odilson W. Italis";
+  const profileImage =
+    settings?.resolvedProfileImageUrl ?? "/images/profile.png";
+
+  const links =
+    socials === undefined
+      ? socialImgs.map((item) => ({
+          key: item.name,
+          label: item.name,
+          url: item.url,
+          Icon: item.icon,
+        }))
+      : socials.map((item) => ({
+          key: item.key,
+          label: item.label,
+          url: item.url,
+          Icon: getSocialIcon(item.key),
+        }));
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -18,27 +43,34 @@ const Footer = () => {
       <div className="footer-container items-center">
         <div className="flex flex-col gap-3">
           <div className="flex items-center gap-2 justify-center md:justify-start">
-            <Image src="/images/profile.png" alt="Odilson Italis" width={32} height={32} className="w-8 h-8 rounded-full object-cover border border-white-50/20" />
+            <Image
+              src={profileImage}
+              alt={displayName}
+              width={32}
+              height={32}
+              className="w-8 h-8 rounded-full object-cover border border-white-50/20"
+              unoptimized={profileImage.startsWith("http")}
+            />
             <span className="font-semibold text-white-50 tracking-tight">
-              Odilson Italis
+              {displayName}
             </span>
           </div>
           <p className="text-xs text-white-50/50 text-center md:text-start">
-            © {new Date().getFullYear()} Odilson W. Italis. {t.footer.rights}
+            © {new Date().getFullYear()} {legalName}. {t.footer.rights}
           </p>
         </div>
 
         <div className="socials">
-          {socialImgs.map((socialImg, index) => {
-            const Icon = socialImg.icon;
+          {links.map((socialImg) => {
+            const Icon = socialImg.Icon;
             return (
               <a
-                key={index}
+                key={socialImg.key}
                 href={socialImg.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="icon group"
-                aria-label={socialImg.name}
+                aria-label={socialImg.label}
               >
                 <Icon className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />
               </a>
@@ -49,7 +81,8 @@ const Footer = () => {
         <div className="flex items-center justify-center md:justify-end gap-6">
           <p className="text-sm text-white-50/60">
             {t.footer.madeWith}{" "}
-            <span className="text-red-500 animate-pulse">❤️</span> by Odilson
+            <span className="text-red-500 animate-pulse">❤️</span> by{" "}
+            {displayName.split(" ")[0] ?? displayName}
           </p>
           <button
             onClick={scrollToTop}

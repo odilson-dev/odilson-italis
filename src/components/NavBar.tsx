@@ -2,15 +2,28 @@
 
 import { Download, Menu, X } from "lucide-react";
 import Image from "next/image";
+import { useQuery } from "convex/react";
 import { useEffect, useState } from "react";
 
+import { api } from "../../convex/_generated/api";
 import { useLocale } from "../i18n/LocaleContext";
 import LanguageToggle from "./LanguageToggle";
 
 const NavBar = () => {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const settings = useQuery(api.settings.get);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const displayName = settings?.displayName ?? "Odilson Italis";
+  const role = settings
+    ? settings.role[locale] || settings.role.en
+    : t.nav.role;
+  const profileImage =
+    settings?.resolvedProfileImageUrl ?? "/images/profile.png";
+  const resumeUrl =
+    settings?.resumeUrl ??
+    "https://rxresu.me/odilson-dev/odilson-italis-resume";
 
   useEffect(() => {
     const handleScroll = () => {
@@ -47,18 +60,19 @@ const NavBar = () => {
       <div className="inner">
         <a href="#hero" className="logo flex items-center gap-2" onClick={closeMenu}>
           <Image
-            src="/images/profile.png"
-            alt="Odilson Italis"
+            src={profileImage}
+            alt={displayName}
             width={40}
             height={40}
             className="w-9 h-9 xl:w-10 xl:h-10 rounded-full object-cover border border-white-50"
+            unoptimized={profileImage.startsWith("http")}
           />
           <div className="flex flex-col min-w-0">
             <span className="text-sm xl:text-md font-semibold truncate">
-              Odilson Italis
+              {displayName}
             </span>
             <span className="hidden xl:block text-xs text-gray-400">
-              {t.nav.role}
+              {role}
             </span>
           </div>
         </a>
@@ -78,7 +92,7 @@ const NavBar = () => {
 
         <div className="flex items-center gap-2 xl:gap-4">
           <a
-            href="https://rxresu.me/odilson-dev/odilson-italis-resume"
+            href={resumeUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="hidden lg:flex items-center gap-2 px-3 xl:px-4 py-2 rounded-lg border border-white/10 hover:bg-white/5 transition-colors duration-300"
@@ -124,7 +138,7 @@ const NavBar = () => {
           </nav>
           <div className="mobile-menu-actions">
             <a
-              href="https://rxresu.me/odilson-dev/odilson-italis-resume"
+              href={resumeUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center justify-center gap-2 px-4 py-3 rounded-lg border border-white/10"

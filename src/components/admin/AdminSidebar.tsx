@@ -31,7 +31,7 @@ const navItems = [
   },
   { href: "/admin/skills", label: "Competences", icon: Wrench },
   { href: "/admin/community", label: "Communaute", icon: Users },
-  { href: "/admin/settings", label: "Parametres", icon: Settings, soon: true },
+  { href: "/admin/settings", label: "Parametres", icon: Settings },
 ];
 
 export default function AdminSidebar() {
@@ -48,20 +48,10 @@ export default function AdminSidebar() {
       </div>
 
       <nav className="admin-sidebar-nav" aria-label="Navigation admin">
-        {navItems.map(({ href, label, icon: Icon, exact, soon }) => {
+        {navItems.map(({ href, label, icon: Icon, exact }) => {
           const active = exact
             ? pathname === href
             : pathname === href || pathname.startsWith(`${href}/`);
-
-          if (soon) {
-            return (
-              <span key={href} className="admin-nav-link admin-nav-link-soon">
-                <Icon className="size-4" aria-hidden="true" />
-                <span>{label}</span>
-                <span className="admin-nav-badge">Bientot</span>
-              </span>
-            );
-          }
 
           return (
             <Link

@@ -29,8 +29,8 @@ const navItems = [
     label: "Certifications",
     icon: Award,
   },
-  { href: "/admin/skills", label: "Competences", icon: Wrench, soon: true },
-  { href: "/admin/community", label: "Communaute", icon: Users, soon: true },
+  { href: "/admin/skills", label: "Competences", icon: Wrench },
+  { href: "/admin/community", label: "Communaute", icon: Users },
   { href: "/admin/settings", label: "Parametres", icon: Settings, soon: true },
 ];
 

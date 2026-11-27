@@ -143,4 +143,31 @@ export default defineSchema({
   })
     .index("by_order", ["order"])
     .index("by_slug", ["slug"]),
+
+  communityHighlight: defineTable({
+    key: v.literal("default"),
+    slug: v.string(),
+    title: vLocalizedString,
+    subtitle: vLocalizedString,
+    organization: vLocalizedString,
+    organizationUrl: v.string(),
+    memberSince: vLocalizedString,
+    location: vLocalizedString,
+    description: vLocalizedStringList,
+    githubUsername: v.string(),
+    githubUrl: v.string(),
+    published: v.boolean(),
+    updatedAt: v.number(),
+  }).index("by_key", ["key"]),
+
+  communityPhotos: defineTable({
+    alt: vLocalizedString,
+    caption: vLocalizedString,
+    imageStorageId: v.optional(v.id("_storage")),
+    imageUrl: v.optional(v.string()),
+    featured: v.boolean(),
+    order: v.number(),
+    published: v.boolean(),
+    updatedAt: v.number(),
+  }).index("by_order", ["order"]),
 });

@@ -37,6 +37,18 @@ const modules = [
     href: "/admin/certifications",
     ready: true,
   },
+  {
+    title: "Competences",
+    description: "Grille de competences et atouts (feature cards).",
+    href: "/admin/skills",
+    ready: true,
+  },
+  {
+    title: "Communaute",
+    description: "Highlight Coding Club, galerie et activite GitHub.",
+    href: "/admin/community",
+    ready: true,
+  },
 ];
 
 export default function AdminDashboardPage() {
@@ -45,19 +57,18 @@ export default function AdminDashboardPage() {
       <section className="admin-card">
         <h2 className="admin-card-title">Bienvenue</h2>
         <p className="admin-card-copy">
-          Les modules Projets, Experience, Temoignages, Hero / A propos et
-          Certifications sont en place. Competences et Communaute arrivent
-          ensuite.
+          Les sections de contenu du portfolio sont editables depuis
+          l&apos;admin. Il reste surtout Parametres (identite, reseaux).
         </p>
         <div className="admin-card-actions flex flex-wrap gap-2">
           <Link href="/admin/projects" className="admin-btn-primary">
             Gerer les projets
           </Link>
-          <Link href="/admin/certifications" className="admin-btn-ghost">
-            Certifications
+          <Link href="/admin/community" className="admin-btn-ghost">
+            Communaute
           </Link>
-          <Link href="/admin/about" className="admin-btn-ghost">
-            Hero / A propos
+          <Link href="/admin/skills" className="admin-btn-ghost">
+            Competences
           </Link>
           <Link href="/" className="admin-btn-ghost" target="_blank">
             Ouvrir le site public

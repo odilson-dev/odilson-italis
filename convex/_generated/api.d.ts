@@ -10,6 +10,7 @@
 
 import type * as auth from "../auth.js";
 import type * as certifications from "../certifications.js";
+import type * as community from "../community.js";
 import type * as editorial from "../editorial.js";
 import type * as experiences from "../experiences.js";
 import type * as files from "../files.js";
@@ -17,6 +18,7 @@ import type * as lib_auth from "../lib/auth.js";
 import type * as lib_i18n from "../lib/i18n.js";
 import type * as lib_media from "../lib/media.js";
 import type * as projects from "../projects.js";
+import type * as skills from "../skills.js";
 import type * as testimonials from "../testimonials.js";
 import type * as users from "../users.js";
 
@@ -29,6 +31,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   certifications: typeof certifications;
+  community: typeof community;
   editorial: typeof editorial;
   experiences: typeof experiences;
   files: typeof files;
@@ -36,6 +39,7 @@ declare const fullApi: ApiFromModules<{
   "lib/i18n": typeof lib_i18n;
   "lib/media": typeof lib_media;
   projects: typeof projects;
+  skills: typeof skills;
   testimonials: typeof testimonials;
   users: typeof users;
 }>;

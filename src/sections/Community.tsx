@@ -6,11 +6,13 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ExternalLink, MapPin, ZoomIn } from "lucide-react";
+import { useQuery } from "convex/react";
 import { useState } from "react";
 import ImageLightbox from "../components/ImageLightbox";
 import TitleHeader from "../components/TitleHeader";
 import type { CommunityPhoto } from "../constants/types";
 import { useLocale } from "../i18n/LocaleContext";
+import { api } from "../../convex/_generated/api";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -44,6 +46,7 @@ const CommunityPhotoButton = ({
       height={800}
       sizes="(max-width:768px) 100vw, 50vw"
       className={imageClassName || "h-auto w-full object-cover"}
+      unoptimized={photo.src.startsWith("http")}
     />
     <span className="absolute inset-0 flex items-center justify-center rounded-xl bg-black/0 group-hover:bg-black/40 transition-colors duration-300">
       <ZoomIn className="w-8 h-8 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300 drop-shadow-lg" />
@@ -52,9 +55,41 @@ const CommunityPhotoButton = ({
 );
 
 const Community = () => {
-  const { t } = useLocale();
-  const codingClubCayes = t.community.highlight;
+  const { t, locale } = useLocale();
+  const published = useQuery(api.community.getPublished);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  const fallback = t.community.highlight;
+
+  const codingClubCayes = published
+    ? {
+        title: published.title[locale] || published.title.en,
+        subtitle: published.subtitle[locale] || published.subtitle.en,
+        organization:
+          published.organization[locale] || published.organization.en,
+        organizationUrl: published.organizationUrl,
+        memberSince:
+          published.memberSince[locale] || published.memberSince.en,
+        location: published.location[locale] || published.location.en,
+        description:
+          published.description[locale]?.length
+            ? published.description[locale]
+            : published.description.en,
+        photos: published.photos.map((photo) => ({
+          src: photo.resolvedImageUrl ?? "/images/coding-club-cayes/certificate.png",
+          alt: photo.alt[locale] || photo.alt.en,
+          caption: photo.caption[locale] || photo.caption.en,
+          featured: photo.featured,
+        })),
+        githubUsername: published.githubUsername,
+        githubUrl: published.githubUrl,
+      }
+    : {
+        ...fallback,
+        githubUsername: "odilson-dev",
+        githubUrl: "https://github.com/odilson-dev",
+      };
+
   const allPhotos = codingClubCayes.photos;
   const featuredPhoto = allPhotos.find((photo) => photo.featured);
   const galleryPhotos = allPhotos.filter((photo) => !photo.featured);
@@ -62,42 +97,54 @@ const Community = () => {
   const getPhotoIndex = (src: string) =>
     allPhotos.findIndex((photo) => photo.src === src);
 
-  useGSAP(() => {
-    gsap.from(".community-card", {
-      opacity: 0,
-      y: 30,
-      duration: 0.8,
-      stagger: 0.2,
-      scrollTrigger: {
-        trigger: ".community-card",
-        start: "top 85%",
-        once: true,
-      },
-    });
+  useGSAP(
+    () => {
+      gsap.from(".community-card", {
+        opacity: 0,
+        y: 30,
+        duration: 0.8,
+        stagger: 0.2,
+        scrollTrigger: {
+          trigger: ".community-card",
+          start: "top 85%",
+          once: true,
+        },
+      });
 
-    gsap.from(".community-photo", {
-      opacity: 0,
-      scale: 0.96,
-      duration: 0.7,
-      stagger: 0.1,
-      scrollTrigger: {
-        trigger: ".community-gallery",
-        start: "top 85%",
-        once: true,
-      },
-    });
+      gsap.from(".community-photo", {
+        opacity: 0,
+        scale: 0.96,
+        duration: 0.7,
+        stagger: 0.1,
+        scrollTrigger: {
+          trigger: ".community-gallery",
+          start: "top 85%",
+          once: true,
+        },
+      });
 
-    gsap.from(".github-graph", {
-      opacity: 0,
-      y: 20,
-      duration: 0.8,
-      scrollTrigger: {
-        trigger: ".github-graph",
-        start: "top bottom",
-        once: true,
-      },
-    });
-  }, []);
+      gsap.from(".github-graph", {
+        opacity: 0,
+        y: 20,
+        duration: 0.8,
+        scrollTrigger: {
+          trigger: ".github-graph",
+          start: "top bottom",
+          once: true,
+        },
+      });
+    },
+    {
+      dependencies: [
+        codingClubCayes.title,
+        allPhotos.map((photo) => photo.src).join("|"),
+      ],
+    },
+  );
+
+  if (published === null) {
+    return null;
+  }
 
   return (
     <section id="community" className="section-padding">
@@ -205,17 +252,31 @@ const Community = () => {
           </div>
 
           <a
-            href="http://github.com/odilson-dev"
+            href={codingClubCayes.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
           >
             <div className="github-graph card-border rounded-2xl p-6 md:p-10 bg-black-100/50 backdrop-blur-sm">
               <h3 className="text-xl font-semibold mb-6 flex items-center gap-2">
-                <Image src="/images/code.svg" width={24} height={24} className="w-6 h-6" alt="" unoptimized />
+                <Image
+                  src="/images/code.svg"
+                  width={24}
+                  height={24}
+                  className="w-6 h-6"
+                  alt=""
+                  unoptimized
+                />
                 {t.community.githubActivity}
               </h3>
               <div className="overflow-x-auto">
-                <Image src="https://ghchart.rshah.org/odilson-dev" alt="Odilson's GitHub Contributions" className="w-full min-w-[700px] invert opacity-80 hover:opacity-100 transition-opacity duration-300" width={800} height={120} unoptimized />
+                <Image
+                  src={`https://ghchart.rshah.org/${codingClubCayes.githubUsername}`}
+                  alt={`${codingClubCayes.githubUsername} GitHub Contributions`}
+                  className="w-full min-w-[700px] invert opacity-80 hover:opacity-100 transition-opacity duration-300"
+                  width={800}
+                  height={120}
+                  unoptimized
+                />
               </div>
               <p className="text-white-50 text-sm mt-4 text-center">
                 {t.community.githubContributions}

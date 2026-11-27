@@ -1,3 +1,7 @@
+"use client";
+
+import Image from "next/image";
+
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -6,7 +10,9 @@ import { useRef, useState } from "react";
 import TitleHeader from "../components/TitleHeader";
 import { useLocale } from "../i18n/LocaleContext";
 
-gsap.registerPlugin(ScrollTrigger);
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 const AppShowcase = () => {
   const { t } = useLocale();
@@ -96,10 +102,10 @@ const AppShowcase = () => {
         <div className="showcaselayout mt-12">
           <div ref={featuredRef} className="first-project-wrapper">
             <div
-              className="image-wrapper cursor-pointer"
+              className="image-wrapper relative cursor-pointer"
               onClick={() => handleProjectClick(first.id)}
             >
-              <img src={first.imgPath} alt={first.title} />
+              <Image src={first.imgPath} alt={first.title} fill sizes="(max-width:1280px) 100vw, 60vw" className="object-cover rounded-xl" />
               {renderProjectButtons(first.id)}
             </div>
             <div className="text-content">
@@ -130,7 +136,7 @@ const AppShowcase = () => {
                 className="image-wrapper relative"
                 style={{ backgroundColor: second.bgColor }}
               >
-                <img src={second.imgPath} alt={second.title} />
+                <Image src={second.imgPath} alt={second.title} fill sizes="(max-width:1280px) 100vw, 40vw" className="object-contain rounded-xl" />
                 {renderProjectButtons(second.id)}
               </div>
               <h2>{second.title}</h2>
@@ -157,7 +163,7 @@ const AppShowcase = () => {
                 className="image-wrapper relative"
                 style={{ backgroundColor: third.bgColor }}
               >
-                <img src={third.imgPath} alt={third.title} />
+                <Image src={third.imgPath} alt={third.title} fill sizes="(max-width:1280px) 100vw, 40vw" className="object-contain rounded-xl" />
                 {renderProjectButtons(third.id)}
               </div>
               <h2>{third.title}</h2>

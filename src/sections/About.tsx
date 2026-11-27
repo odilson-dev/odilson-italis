@@ -1,10 +1,15 @@
+"use client";
+
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Image from "next/image";
 import TitleHeader from "../components/TitleHeader";
 import { useLocale } from "../i18n/LocaleContext";
 
-gsap.registerPlugin(ScrollTrigger);
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 const About = () => {
   const { t } = useLocale();
@@ -43,9 +48,11 @@ const About = () => {
           <div className="w-full md:w-1/2 flex justify-center about-image">
             <div className="relative">
               <div className="absolute inset-0 bg-linear-to-t from-black/50 to-transparent rounded-2xl z-10" />
-              <img
+              <Image
                 src="/images/shooting-1.jpg"
                 alt="Odilson Profile"
+                width={448}
+                height={560}
                 className="rounded-2xl shadow-lg w-full max-w-md object-cover border border-white/10"
               />
             </div>

@@ -1,4 +1,7 @@
+"use client";
+
 import { Download, Menu, X } from "lucide-react";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 
 import { useLocale } from "../i18n/LocaleContext";
@@ -43,12 +46,11 @@ const NavBar = () => {
     <header className={`navbar ${scrolled ? "scrolled" : "not-scrolled"}`}>
       <div className="inner">
         <a href="#hero" className="logo flex items-center gap-2" onClick={closeMenu}>
-          <img
-            src="./images/profile.png"
+          <Image
+            src="/images/profile.png"
             alt="Odilson Italis"
             width={40}
             height={40}
-            decoding="async"
             className="w-9 h-9 xl:w-10 xl:h-10 rounded-full object-cover border border-white-50"
           />
           <div className="flex flex-col min-w-0">

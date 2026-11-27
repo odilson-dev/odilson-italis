@@ -1,3 +1,7 @@
+"use client";
+
+import Image from "next/image";
+
 import {
   useEffect,
   useRef,
@@ -54,14 +58,7 @@ const TestimonialCard = ({
     >
       <div className="flex items-center gap-3">
         <div className="size-12 shrink-0 overflow-hidden rounded-full border border-white-50/20">
-          <img
-            src={testimonial.imgPath}
-            alt=""
-            draggable={false}
-            loading="lazy"
-            decoding="async"
-            className="size-full object-cover object-center"
-          />
+          <Image src={testimonial.imgPath} alt="" width={48} height={48} draggable={false} className="size-full object-cover object-center" />
         </div>
         <div>
           <p className="font-bold">{testimonial.name}</p>
@@ -161,10 +158,23 @@ const MarqueeColumn = ({
 const Testimonials = () => {
   const { t } = useLocale();
   const testimonials = t.testimonials.items;
-  const isLg = useMediaQuery({ query: "(min-width: 1024px)" });
-  const isMd = useMediaQuery({ query: "(min-width: 768px)" });
+  const [mounted, setMounted] = useState(false);
+  const isLg = useMediaQuery({
+    query: "(min-width: 1024px)",
+    defaultMatches: false,
+  });
+  const isMd = useMediaQuery({
+    query: "(min-width: 768px)",
+    defaultMatches: false,
+  });
 
-  const columnCount = isLg ? 3 : isMd ? 2 : 1;
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Keep SSR + first client paint on 1 column so media queries cannot
+  // reshuffle cards during hydration.
+  const columnCount = !mounted ? 1 : isLg ? 3 : isMd ? 2 : 1;
   const columns = splitIntoColumns(testimonials, columnCount);
   const directions: Array<"up" | "down"> =
     columnCount === 1

@@ -1,3 +1,7 @@
+"use client";
+
+import Image from "next/image";
+
 import emailjs from "@emailjs/browser";
 import { useRef, useState } from "react";
 
@@ -29,8 +33,8 @@ const Contact = () => {
 
     emailjs
       .send(
-        import.meta.env.VITE_APP_EMAILJS_SERVICE_ID,
-        import.meta.env.VITE_APP_EMAILJS_TEMPLATE_ID,
+        process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID!,
+        process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID!,
         {
           from_name: form.name,
           to_name: "Odilson Italis",
@@ -38,7 +42,7 @@ const Contact = () => {
           to_email: "italisodilsonwoodly@gmail.com",
           message: form.message,
         },
-        import.meta.env.VITE_APP_EMAILJS_PUBLIC_KEY
+        process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY!
       )
       .then(
         () => {
@@ -126,7 +130,7 @@ const Contact = () => {
                       {loading ? t.contact.sending : t.contact.send}
                     </p>
                     <div className="arrow-wrapper">
-                      <img src="/images/arrow-down.svg" alt="arrow" />
+                      <Image src="/images/arrow-down.svg" alt="arrow" width={20} height={20} unoptimized />
                     </div>
                   </div>
                 </button>
@@ -135,11 +139,7 @@ const Contact = () => {
           </div>
           <div className="xl:col-span-7 min-h-96 flex justify-center items-center">
             <div className="w-[80%] h-[80%]  hover:cursor-grab rounded-3xl overflow-hidden">
-              <img
-                className="block"
-                src="/images/shooting-2.png"
-                alt="shooting-2 "
-              />
+              <Image className="block h-auto w-full" src="/images/shooting-2.png" alt="Odilson shooting" width={900} height={700} />
             </div>
           </div>
         </div>

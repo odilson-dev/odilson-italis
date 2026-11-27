@@ -1,3 +1,7 @@
+"use client";
+
+import Image from "next/image";
+
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -6,7 +10,9 @@ import GlowCard from "../components/GlowCard";
 import TitleHeader from "../components/TitleHeader";
 import { useLocale } from "../i18n/LocaleContext";
 
-gsap.registerPlugin(ScrollTrigger);
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 const Experience = () => {
   const { t } = useLocale();
@@ -71,7 +77,7 @@ const Experience = () => {
                 <div className="xl:w-2/6">
                   <GlowCard card={card} index={index}>
                     <div>
-                      <img src={card.imgPath} alt="exp-img" />
+                      <Image src={card.imgPath} alt="" width={640} height={360} className="h-auto w-full" />
                     </div>
                   </GlowCard>
                 </div>
@@ -90,11 +96,7 @@ const Experience = () => {
                             : undefined
                         }
                       >
-                        <img
-                          src={card.logoPath}
-                          alt="logo"
-                          className="max-h-[85%] max-w-[85%] object-contain"
-                        />
+                        <Image src={card.logoPath} alt="" width={64} height={64} className="max-h-[85%] max-w-[85%] object-contain" />
                       </div>
                       <div>
                         <h1 className="font-semibold text-3xl">{card.title}</h1>

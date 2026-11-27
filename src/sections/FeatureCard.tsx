@@ -1,3 +1,7 @@
+"use client";
+
+import Image from "next/image";
+
 import { useLocale } from "../i18n/LocaleContext";
 
 const FeatureCards = () => {
@@ -12,7 +16,7 @@ const FeatureCards = () => {
             className="card-border rounded-xl p-8 flex flex-col gap-4"
           >
             <div className="size-14 flex items-center justify-center rounded-full">
-              <img src={imgPath} alt={title} />
+              <Image src={imgPath} alt={title} width={56} height={56} className="size-14 object-contain" />
             </div>
             <h3 className="text-white text-2xl font-semibold mt-2">{title}</h3>
             <p className="text-white-50 text-lg">{desc}</p>

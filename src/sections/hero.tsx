@@ -1,9 +1,17 @@
+"use client";
+
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
+import dynamic from "next/dynamic";
+import Image from "next/image";
 
 import Button from "../components/Button";
-import HeroExperience from "../components/models/hero_models/HeroExperience";
 import { useLocale } from "../i18n/LocaleContext";
+
+const HeroExperience = dynamic(
+  () => import("../components/models/hero_models/HeroExperience"),
+  { ssr: false },
+);
 
 const Hero = () => {
   const { t } = useLocale();
@@ -12,14 +20,21 @@ const Hero = () => {
     gsap.fromTo(
       ".hero-text h1",
       { y: 50, opacity: 0 },
-      { y: 0, opacity: 1, stagger: 0.2, duration: 1, ease: "power2.inOut" }
+      { y: 0, opacity: 1, stagger: 0.2, duration: 1, ease: "power2.inOut" },
     );
   });
 
   return (
     <section id="hero" className="relative overflow-hidden">
       <div className="absolute top-0 left-0 z-10">
-        <img src="/images/bg.png" alt="" />
+        <Image
+          src="/images/bg.png"
+          alt=""
+          width={960}
+          height={540}
+          priority
+          className="h-auto w-auto"
+        />
       </div>
 
       <div className="hero-layout">
@@ -35,10 +50,13 @@ const Hero = () => {
                         key={index}
                         className="flex items-center md:gap-3 gap-1 pb-2"
                       >
-                        <img
+                        <Image
                           src={word.imgPath}
                           alt=""
+                          width={48}
+                          height={48}
                           className="xl:size-12 md:size-10 size-7 md:p-2 p-1 rounded-full bg-white-50"
+                          unoptimized
                         />
                         <span>{word.text}</span>
                       </span>

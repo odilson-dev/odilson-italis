@@ -253,7 +253,7 @@ export const fr: Translations = {
         role: "Fondateur et PDG de FinansIA",
         review:
           "Odilson a été un plaisir à travailler. Il a parfaitement compris nos besoins et livré un site qui a dépassé nos attentes. Ses compétences en front-end et back-end sont excellentes.",
-        imgPath: "images/profile-pictures/mythel.png",
+        imgPath: "/images/profile-pictures/mythel.png",
       },
     ],
   },

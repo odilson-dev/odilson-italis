@@ -1,8 +1,15 @@
+"use client";
+
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
-
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Image from "next/image";
 import TitleHeader from "../components/TitleHeader";
 import { useLocale } from "../i18n/LocaleContext";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 const TechStack = () => {
   const { t } = useLocale();
@@ -41,7 +48,7 @@ const TechStack = () => {
               <div className="tech-card-animated-bg" />
               <div className="tech-card-content">
                 <div className="tech-icon-wrapper">
-                  <img src={techStackIcon.imgPath} alt="" />
+                  <Image src={techStackIcon.imgPath} alt={techStackIcon.name} width={120} height={120} className="object-contain" />
                 </div>
                 <div className="padding-x w-full">
                   <p>{techStackIcon.name}</p>

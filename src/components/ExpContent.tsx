@@ -1,3 +1,5 @@
+"use client";
+
 import type { ExpCard } from "../constants/types";
 
 interface ExpContentProps {

@@ -1,3 +1,7 @@
+"use client";
+
+import Image from "next/image";
+
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useCallback, useEffect } from "react";
 
@@ -107,11 +111,7 @@ const ImageLightbox = ({
       )}
 
       <figure className="relative z-10 flex flex-col items-center max-w-5xl max-h-[90vh] w-full">
-        <img
-          src={photo.src}
-          alt={photo.alt}
-          className="max-h-[80vh] w-auto max-w-full object-contain rounded-lg shadow-2xl"
-        />
+        <Image src={photo.src} alt={photo.alt} width={1200} height={900} className="max-h-[80vh] w-auto max-w-full object-contain rounded-lg shadow-2xl h-auto" />
         <figcaption className="text-white-50 text-sm md:text-base mt-4 text-center px-4">
           {photo.caption}
         </figcaption>

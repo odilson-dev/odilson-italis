@@ -1,3 +1,5 @@
+"use client";
+
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/all";
@@ -6,7 +8,9 @@ import { useRef } from "react";
 import CountUp from "react-countup";
 import { useLocale } from "../i18n/LocaleContext";
 
-gsap.registerPlugin(ScrollTrigger);
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 const AnimatedCounter = () => {
   const { t } = useLocale();

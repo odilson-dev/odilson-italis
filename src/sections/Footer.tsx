@@ -1,3 +1,7 @@
+"use client";
+
+import Image from "next/image";
+
 import { ArrowUp } from "lucide-react";
 import { socialImgs } from "../constants";
 import { useLocale } from "../i18n/LocaleContext";
@@ -14,11 +18,7 @@ const Footer = () => {
       <div className="footer-container items-center">
         <div className="flex flex-col gap-3">
           <div className="flex items-center gap-2 justify-center md:justify-start">
-            <img
-              src="./images/profile.png"
-              alt="Odilson Italis"
-              className="w-8 h-8 rounded-full object-cover border border-white-50/20"
-            />
+            <Image src="/images/profile.png" alt="Odilson Italis" width={32} height={32} className="w-8 h-8 rounded-full object-cover border border-white-50/20" />
             <span className="font-semibold text-white-50 tracking-tight">
               Odilson Italis
             </span>

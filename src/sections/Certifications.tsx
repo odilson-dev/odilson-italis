@@ -1,3 +1,7 @@
+"use client";
+
+import Image from "next/image";
+
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -8,7 +12,9 @@ import TitleHeader from "../components/TitleHeader";
 import { certifications } from "../constants";
 import { useLocale } from "../i18n/LocaleContext";
 
-gsap.registerPlugin(ScrollTrigger);
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 const Certifications = () => {
   const { t } = useLocale();
@@ -97,11 +103,7 @@ const Certifications = () => {
                   disabled={!cert.imgPath}
                 >
                   {cert.imgPath ? (
-                    <img
-                      src={cert.imgPath}
-                      alt={cert.title}
-                      className="w-full h-full object-contain p-2 group-hover:scale-105 transition-transform duration-700"
-                    />
+                    <Image src={cert.imgPath} alt={cert.title} fill sizes="(max-width:768px) 100vw, 33vw" className="object-contain p-2 group-hover:scale-105 transition-transform duration-700" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
                       <Award className="w-16 h-16 text-white/20" />

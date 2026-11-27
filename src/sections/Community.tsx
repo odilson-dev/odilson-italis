@@ -1,3 +1,7 @@
+"use client";
+
+import Image from "next/image";
+
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -8,7 +12,9 @@ import TitleHeader from "../components/TitleHeader";
 import type { CommunityPhoto } from "../constants/types";
 import { useLocale } from "../i18n/LocaleContext";
 
-gsap.registerPlugin(ScrollTrigger);
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 const CommunityPhotoButton = ({
   photo,
@@ -31,7 +37,14 @@ const CommunityPhotoButton = ({
     className={`group relative block w-full text-left cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded-xl ${className}`}
     aria-label={`${viewLargerLabel}: ${photo.caption}`}
   >
-    <img src={photo.src} alt={photo.alt} className={imageClassName} />
+    <Image
+      src={photo.src}
+      alt={photo.alt}
+      width={1200}
+      height={800}
+      sizes="(max-width:768px) 100vw, 50vw"
+      className={imageClassName || "h-auto w-full object-cover"}
+    />
     <span className="absolute inset-0 flex items-center justify-center rounded-xl bg-black/0 group-hover:bg-black/40 transition-colors duration-300">
       <ZoomIn className="w-8 h-8 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300 drop-shadow-lg" />
     </span>
@@ -198,15 +211,11 @@ const Community = () => {
           >
             <div className="github-graph card-border rounded-2xl p-6 md:p-10 bg-black-100/50 backdrop-blur-sm">
               <h3 className="text-xl font-semibold mb-6 flex items-center gap-2">
-                <img src="/images/code.svg" className="w-6 h-6" alt="" />
+                <Image src="/images/code.svg" width={24} height={24} className="w-6 h-6" alt="" unoptimized />
                 {t.community.githubActivity}
               </h3>
               <div className="overflow-x-auto">
-                <img
-                  src="https://ghchart.rshah.org/odilson-dev"
-                  alt="Odilson's GitHub Contributions"
-                  className="w-full min-w-[700px] invert opacity-80 hover:opacity-100 transition-opacity duration-300"
-                />
+                <Image src="https://ghchart.rshah.org/odilson-dev" alt="Odilson's GitHub Contributions" className="w-full min-w-[700px] invert opacity-80 hover:opacity-100 transition-opacity duration-300" width={800} height={120} unoptimized />
               </div>
               <p className="text-white-50 text-sm mt-4 text-center">
                 {t.community.githubContributions}

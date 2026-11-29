@@ -18,7 +18,6 @@ const eslintConfig = [
       "out/**",
       "dist/**",
       ".open-next/**",
-      "weather-app/**",
       "convex/_generated/**",
     ],
   },

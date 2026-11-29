@@ -5,7 +5,7 @@ import { ConvexAuthNextjsServerProvider } from "@/lib/convexAuth";
 import "./globals.css";
 
 const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://odilson-italis.onrender.com";
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://odilsonitalis.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

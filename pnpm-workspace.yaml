@@ -1,6 +1,9 @@
 packages:
   - "."
 
+overrides:
+  "@opennextjs/aws>cookie": "0.7.2"
+
 allowBuilds:
   "@swc/core": true
   esbuild: true

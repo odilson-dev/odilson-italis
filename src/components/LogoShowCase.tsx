@@ -1,3 +1,7 @@
+"use client";
+
+import Image from "next/image";
+
 import { logoIconsList } from "../constants";
 
 interface LogoIconType {
@@ -8,7 +12,7 @@ interface LogoIconType {
 const LogoIcon = ({ icon }: { icon: LogoIconType }) => {
   return (
     <div className="flex-none flex-center marquee-item">
-      <img src={icon.imgPath} alt={icon.name} />
+      <Image src={icon.imgPath} alt={icon.name ?? ""} width={160} height={80} className="object-contain" />
     </div>
   );
 };

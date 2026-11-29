@@ -1,92 +1,151 @@
 # Odilson Italis - Portfolio
 
-A modern, high-performance 3D portfolio website built with **React 19**, **Three.js**, and **GSAP**. This project showcases my work, skills, and experience as a Frontend and Full Stack Developer.
+A modern, high-performance 3D portfolio built with **Next.js**, **React Three Fiber**, and **GSAP**. Deployed to **Cloudflare Workers** via OpenNext.
 
-![Portfolio Preview](/public/images/preview.png) _(Note: Replace with an actual preview image if available)_
+## Features
 
-## 🚀 Features
+- 3D interactive hero with React Three Fiber and Drei
+- Smooth scroll animations with GSAP ScrollTrigger
+- Responsive UI with Tailwind CSS 4
+- English / French client-side locale toggle
+- Contact form via EmailJS
+- Image optimization with `next/image` (Cloudflare Images binding in production)
 
-- **3D Interactive Elements**: Implemented using `React Three Fiber` and `Drei` for a truly immersive experience.
-- **Smooth Animations**: Powered by `GSAP` for high-performance transitions and scroll-triggered effects.
-- **Responsive Design**: Built with `Tailwind CSS 4` to ensure a seamless experience across all devices.
-- **Dynamic Project Showcase**: Interactive section highlighting key projects with GitHub and Live demo links.
-- **Experience Timeline**: A detailed look at my professional journey and contributions.
-- **Tech Stack Visualization**: Interactive 3D models representing my core technical skills.
-- **Contact Form**: Fully functional contact section integrated with `EmailJS`.
-- **Testimonials**: Social proof from clients and collaborators.
+## Tech Stack
 
-## 🛠️ Tech Stack
+- Next.js (App Router), React 19, TypeScript
+- Tailwind CSS 4
+- Three.js, @react-three/fiber, @react-three/drei
+- GSAP
+- @opennextjs/cloudflare + Wrangler
 
-- **Frontend**: [React 19](https://react.dev/), [TypeScript](https://www.typescriptlang.org/)
-- **Styling**: [Tailwind CSS 4](https://tailwindcss.com/)
-- **3D Graphics**: [Three.js](https://threejs.org/), [@react-three/fiber](https://github.com/pmndrs/react-three-fiber), [@react-three/drei](https://github.com/pmndrs/drei)
-- **Animations**: [GSAP](https://gsap.com/)
-- **Icons**: [Lucide React](https://lucide.dev/)
-- **Build Tool**: [Vite](https://vitejs.dev/)
-- **Other Tools**: [EmailJS](https://www.emailjs.com/), [Sonner](https://sonner.emilkowal.ski/)
-
-## 📂 Project Structure
-
-```text
-src/
-├── components/     # Reusable UI components (NavBar, AnimatedCounter, etc.)
-├── constants/      # Static data and configuration (projects, skills, etc.)
-├── sections/       # Main page sections (Hero, About, Experience, Showcase, etc.)
-├── assets/         # Images, 3D models, and other static assets
-├── App.tsx         # Main application entry point
-└── main.tsx        # React DOM rendering
-```
-
-## ⚙️ Getting Started
+## Getting Started
 
 ### Prerequisites
 
-- Node.js (v18 or higher recommended)
-- npm, yarn, or pnpm
+- Node.js 18+
+- pnpm
 
 ### Installation
 
-1. Clone the repository:
+```bash
+pnpm install
+cp .env.example .env.local
+```
 
-   ```bash
-   git clone https://github.com/odilson-dev/odilson-italis.git
-   ```
-
-2. Navigate to the project directory:
-
-   ```bash
-   cd odilson-italis
-   ```
-
-3. Install dependencies:
-   ```bash
-   npm install
-   ```
+Fill in EmailJS and site URL values in `.env.local`.
 
 ### Development
 
-Run the development server:
+Run the Next.js app and Convex backend (two terminals):
 
 ```bash
-npm run dev
+pnpm dev
+pnpm dev:backend
 ```
 
-### Build
+### Admin dashboard
 
-Create a production-ready build:
+Auth uses **username + password** via Convex Auth (no email verification for now).
+
+1. Open `/admin/login`. If the database has no admin yet, signup is shown automatically.
+2. Create the account, then you are signed in immediately.
+3. After that, only login is available.
+
+Only one admin user can exist.
+
+#### Projects CMS (Wave 1)
+
+1. Open `/admin/projects`.
+2. If the list is empty, click **Importer les projets actuels** once (seeds the 3 current portfolio projects).
+3. Create, edit, reorder, publish/unpublish, or delete projects.
+4. Upload a new cover image when editing (Convex File Storage). Until you upload, seeded projects keep their `/images/...` paths.
+5. The public Work section reads published projects from Convex (EN/FR via the site locale toggle).
+
+#### Experience CMS (Wave 2)
+
+1. Open `/admin/experience`.
+2. If empty, click **Importer les experiences actuelles** once.
+3. Create, edit, reorder, publish/unpublish, or delete entries (card image + logo uploads supported).
+4. The public Experience section reads published entries from Convex.
+
+#### Testimonials CMS (Wave 3)
+
+1. Open `/admin/testimonials`.
+2. If empty, click **Importer les temoignages actuels** once.
+3. Create, edit, reorder, publish/unpublish, or delete entries (photo upload supported).
+4. The public Testimonials marquee reads published entries from Convex.
+
+#### Editorial CMS (Wave 4: Hero / About / Counters)
+
+1. Open `/admin/about`.
+2. If empty, click **Importer le contenu actuel** once.
+3. Edit hero copy, rotating words, about text/photo, and counter metrics.
+4. Public Hero, About, and counters read from Convex (with locale fallback to static i18n until seeded).
+
+#### Certifications CMS (Wave 5)
+
+1. Open `/admin/certifications`.
+2. If empty, click **Importer les certifications actuelles** once.
+3. Create, edit, reorder, publish/unpublish, or delete entries (image upload supported).
+4. The public Certifications section reads published entries from Convex.
+
+#### Skills CMS (Wave 6)
+
+1. Open `/admin/skills`.
+2. If empty, click **Importer le contenu actuel** once (skills + feature-card abilities).
+3. Manage the tech-stack grid and the three ability cards (EN/FR, image upload, order, publish).
+4. Public Skills and Feature cards read from Convex.
+
+#### Gallery CMS (Wave 7)
+
+1. Open `/admin/community`.
+2. If empty, click **Importer le contenu actuel** once.
+3. Manage gallery photos and GitHub username/URL.
+4. Public **Galerie** (`#gallery`) shows a React.dev-style marquee; **GitHub** (`#github`) is a separate section.
+
+#### Settings CMS (Wave 8)
+
+1. Open `/admin/settings`.
+2. If empty, click **Importer les parametres actuels** once.
+3. Edit display/legal name, bilingual role, resume URL, contact email/name, profile + contact images, and social links.
+4. NavBar, Footer, and Contact read identity/socials/contact destinations from Convex.
+
+### Production build
 
 ```bash
-npm run build
+pnpm build
+pnpm start
 ```
 
-## 📧 Contact
+### Cloudflare
 
-Feel free to reach out if you'd like to collaborate or just say hi!
+Preview the Workers runtime locally:
 
-- **GitHub**: [@odilson-dev](https://github.com/odilson-dev)
-- **LinkedIn**: [odilson-dev](https://linkedin.com/in/odilson-dev)
-- **Twitter**: [@odilsonDev](https://twitter.com/odilsonDev)
+```bash
+pnpm preview
+```
 
----
+Deploy:
 
-Built with ❤️ by [Odilson Italis](https://github.com/odilson-dev)
+```bash
+pnpm deploy
+```
+
+## Project Structure
+
+```text
+src/
+├── app/            # Next.js App Router (layout, page, globals)
+├── components/     # Shared UI and 3D models
+├── constants/      # Static data
+├── i18n/           # EN/FR translations and LocaleContext
+└── sections/       # Page sections
+public/             # Static images and GLB models
+```
+
+## Contact
+
+- GitHub: [@odilson-dev](https://github.com/odilson-dev)
+- LinkedIn: [odilson-dev](https://linkedin.com/in/odilson-dev)
+- Twitter: [@odilsonDev](https://twitter.com/odilsonDev)

@@ -1,0 +1,199 @@
+import { defineSchema, defineTable } from "convex/server";
+import { v } from "convex/values";
+import { vLocalizedString, vLocalizedStringList } from "./lib/i18n";
+
+export default defineSchema({
+  users: defineTable({
+    createdAt: v.number(),
+  }),
+
+  projects: defineTable({
+    slug: v.string(),
+    title: vLocalizedString,
+    description: vLocalizedString,
+    imageStorageId: v.optional(v.id("_storage")),
+    imageUrl: v.optional(v.string()),
+    bgColor: v.optional(v.string()),
+    githubUrl: v.string(),
+    liveUrl: v.optional(v.string()),
+    stars: v.number(),
+    forks: v.number(),
+    stack: v.array(v.string()),
+    order: v.number(),
+    published: v.boolean(),
+    updatedAt: v.number(),
+  })
+    .index("by_order", ["order"])
+    .index("by_slug", ["slug"]),
+
+  experiences: defineTable({
+    slug: v.string(),
+    title: vLocalizedString,
+    date: vLocalizedString,
+    review: vLocalizedString,
+    responsibilities: vLocalizedStringList,
+    imageStorageId: v.optional(v.id("_storage")),
+    imageUrl: v.optional(v.string()),
+    logoStorageId: v.optional(v.id("_storage")),
+    logoUrl: v.optional(v.string()),
+    logoBgColor: v.optional(v.string()),
+    order: v.number(),
+    published: v.boolean(),
+    updatedAt: v.number(),
+  })
+    .index("by_order", ["order"])
+    .index("by_slug", ["slug"]),
+
+  testimonials: defineTable({
+    slug: v.string(),
+    name: v.string(),
+    role: vLocalizedString,
+    review: vLocalizedString,
+    imageStorageId: v.optional(v.id("_storage")),
+    imageUrl: v.optional(v.string()),
+    order: v.number(),
+    published: v.boolean(),
+    updatedAt: v.number(),
+  })
+    .index("by_order", ["order"])
+    .index("by_slug", ["slug"]),
+
+  /** Singleton editorial block for the hero headlines/bio/CTA. */
+  heroContent: defineTable({
+    key: v.literal("default"),
+    shaping: vLocalizedString,
+    intoRealProjects: vLocalizedString,
+    thatDeliverResults: vLocalizedString,
+    bio: vLocalizedString,
+    cta: vLocalizedString,
+    updatedAt: v.number(),
+  }).index("by_key", ["key"]),
+
+  heroWords: defineTable({
+    text: vLocalizedString,
+    imageStorageId: v.optional(v.id("_storage")),
+    imageUrl: v.optional(v.string()),
+    order: v.number(),
+    published: v.boolean(),
+    updatedAt: v.number(),
+  }).index("by_order", ["order"]),
+
+  /** Singleton editorial block for the About section. */
+  aboutContent: defineTable({
+    key: v.literal("default"),
+    title: vLocalizedString,
+    sub: vLocalizedString,
+    paragraphs: vLocalizedStringList,
+    communityLink: vLocalizedString,
+    communitySuffix: vLocalizedString,
+    viewWork: vLocalizedString,
+    /** Paragraph index after which the community link is injected (0-based). */
+    communityParagraphIndex: v.number(),
+    imageStorageId: v.optional(v.id("_storage")),
+    imageUrl: v.optional(v.string()),
+    updatedAt: v.number(),
+  }).index("by_key", ["key"]),
+
+  counterItems: defineTable({
+    value: v.number(),
+    suffix: v.string(),
+    label: vLocalizedString,
+    order: v.number(),
+    published: v.boolean(),
+    updatedAt: v.number(),
+  }).index("by_order", ["order"]),
+
+  certifications: defineTable({
+    slug: v.string(),
+    title: vLocalizedString,
+    issuer: vLocalizedString,
+    date: v.string(),
+    link: v.optional(v.string()),
+    imageStorageId: v.optional(v.id("_storage")),
+    imageUrl: v.optional(v.string()),
+    order: v.number(),
+    published: v.boolean(),
+    updatedAt: v.number(),
+  })
+    .index("by_order", ["order"])
+    .index("by_slug", ["slug"]),
+
+  skills: defineTable({
+    slug: v.string(),
+    name: vLocalizedString,
+    imageStorageId: v.optional(v.id("_storage")),
+    imageUrl: v.optional(v.string()),
+    level: v.optional(v.number()),
+    order: v.number(),
+    published: v.boolean(),
+    updatedAt: v.number(),
+  })
+    .index("by_order", ["order"])
+    .index("by_slug", ["slug"]),
+
+  abilities: defineTable({
+    slug: v.string(),
+    title: vLocalizedString,
+    description: vLocalizedString,
+    imageStorageId: v.optional(v.id("_storage")),
+    imageUrl: v.optional(v.string()),
+    order: v.number(),
+    published: v.boolean(),
+    updatedAt: v.number(),
+  })
+    .index("by_order", ["order"])
+    .index("by_slug", ["slug"]),
+
+  communityHighlight: defineTable({
+    key: v.literal("default"),
+    slug: v.string(),
+    title: vLocalizedString,
+    subtitle: vLocalizedString,
+    organization: vLocalizedString,
+    organizationUrl: v.string(),
+    memberSince: vLocalizedString,
+    location: vLocalizedString,
+    description: vLocalizedStringList,
+    githubUsername: v.string(),
+    githubUrl: v.string(),
+    published: v.boolean(),
+    updatedAt: v.number(),
+  }).index("by_key", ["key"]),
+
+  communityPhotos: defineTable({
+    alt: vLocalizedString,
+    caption: vLocalizedString,
+    imageStorageId: v.optional(v.id("_storage")),
+    imageUrl: v.optional(v.string()),
+    featured: v.boolean(),
+    order: v.number(),
+    published: v.boolean(),
+    updatedAt: v.number(),
+  }).index("by_order", ["order"]),
+
+  siteSettings: defineTable({
+    key: v.literal("default"),
+    displayName: v.string(),
+    legalName: v.string(),
+    role: vLocalizedString,
+    profileImageStorageId: v.optional(v.id("_storage")),
+    profileImageUrl: v.optional(v.string()),
+    contactImageStorageId: v.optional(v.id("_storage")),
+    contactImageUrl: v.optional(v.string()),
+    resumeUrl: v.string(),
+    contactEmail: v.string(),
+    contactToName: v.string(),
+    updatedAt: v.number(),
+  }).index("by_key", ["key"]),
+
+  socialLinks: defineTable({
+    key: v.string(),
+    label: v.string(),
+    url: v.string(),
+    order: v.number(),
+    published: v.boolean(),
+    updatedAt: v.number(),
+  })
+    .index("by_order", ["order"])
+    .index("by_key", ["key"]),
+});

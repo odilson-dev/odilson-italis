@@ -1,12 +1,19 @@
+"use client";
+
+import Image from "next/image";
+
 import emailjs from "@emailjs/browser";
+import { useQuery } from "convex/react";
 import { useRef, useState } from "react";
 
 import { toast } from "sonner";
 import TitleHeader from "../components/TitleHeader";
 import { useLocale } from "../i18n/LocaleContext";
+import { api } from "../../convex/_generated/api";
 
 const Contact = () => {
   const { t } = useLocale();
+  const settings = useQuery(api.settings.get);
   const formRef = useRef(null);
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
@@ -15,8 +22,13 @@ const Contact = () => {
     message: "",
   });
 
+  const contactImage =
+    settings?.resolvedContactImageUrl ?? "/images/shooting-2.png";
+  const toName = settings?.contactToName ?? "Odilson Italis";
+  const toEmail = settings?.contactEmail ?? "italisodilsonwoodly@gmail.com";
+
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     const { name, value } = e.target;
     setForm({ ...form, [name]: value });
@@ -29,16 +41,16 @@ const Contact = () => {
 
     emailjs
       .send(
-        import.meta.env.VITE_APP_EMAILJS_SERVICE_ID,
-        import.meta.env.VITE_APP_EMAILJS_TEMPLATE_ID,
+        process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID!,
+        process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID!,
         {
           from_name: form.name,
-          to_name: "Odilson Italis",
+          to_name: toName,
           from_email: form.email,
-          to_email: "italisodilsonwoodly@gmail.com",
+          to_email: toEmail,
           message: form.message,
         },
-        import.meta.env.VITE_APP_EMAILJS_PUBLIC_KEY
+        process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY!,
       )
       .then(
         () => {
@@ -60,7 +72,7 @@ const Contact = () => {
           console.error(error);
 
           toast.error(t.contact.errorMessage);
-        }
+        },
       );
   };
 
@@ -126,7 +138,13 @@ const Contact = () => {
                       {loading ? t.contact.sending : t.contact.send}
                     </p>
                     <div className="arrow-wrapper">
-                      <img src="/images/arrow-down.svg" alt="arrow" />
+                      <Image
+                        src="/images/arrow-down.svg"
+                        alt="arrow"
+                        width={20}
+                        height={20}
+                        unoptimized
+                      />
                     </div>
                   </div>
                 </button>
@@ -135,10 +153,13 @@ const Contact = () => {
           </div>
           <div className="xl:col-span-7 min-h-96 flex justify-center items-center">
             <div className="w-[80%] h-[80%]  hover:cursor-grab rounded-3xl overflow-hidden">
-              <img
-                className="block"
-                src="/images/shooting-2.png"
-                alt="shooting-2 "
+              <Image
+                className="block h-auto w-full"
+                src={contactImage}
+                alt={toName}
+                width={900}
+                height={700}
+                unoptimized={contactImage.startsWith("http")}
               />
             </div>
           </div>

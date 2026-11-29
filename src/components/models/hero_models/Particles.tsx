@@ -1,3 +1,5 @@
+"use client";
+
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, useState } from "react";
 import * as THREE from "three";

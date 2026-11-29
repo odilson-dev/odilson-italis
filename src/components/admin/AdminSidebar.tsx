@@ -1,0 +1,70 @@
+"use client";
+
+import {
+  Award,
+  Briefcase,
+  FolderKanban,
+  LayoutDashboard,
+  MessageSquareQuote,
+  Settings,
+  UserRound,
+  Users,
+  Wrench,
+} from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const navItems = [
+  { href: "/admin", label: "Tableau de bord", icon: LayoutDashboard, exact: true },
+  { href: "/admin/projects", label: "Projets", icon: FolderKanban },
+  { href: "/admin/experience", label: "Experience", icon: Briefcase },
+  {
+    href: "/admin/testimonials",
+    label: "Temoignages",
+    icon: MessageSquareQuote,
+  },
+  { href: "/admin/about", label: "A propos / Hero", icon: UserRound },
+  {
+    href: "/admin/certifications",
+    label: "Certifications",
+    icon: Award,
+  },
+  { href: "/admin/skills", label: "Competences", icon: Wrench },
+  { href: "/admin/community", label: "Galerie", icon: Users },
+  { href: "/admin/settings", label: "Parametres", icon: Settings },
+];
+
+export default function AdminSidebar() {
+  const pathname = usePathname();
+
+  return (
+    <aside className="admin-sidebar">
+      <div className="admin-sidebar-brand">
+        <span className="admin-sidebar-mark">OI</span>
+        <div>
+          <p className="admin-sidebar-title">Odilson Italis</p>
+          <p className="admin-sidebar-sub">Administration</p>
+        </div>
+      </div>
+
+      <nav className="admin-sidebar-nav" aria-label="Navigation admin">
+        {navItems.map(({ href, label, icon: Icon, exact }) => {
+          const active = exact
+            ? pathname === href
+            : pathname === href || pathname.startsWith(`${href}/`);
+
+          return (
+            <Link
+              key={href}
+              href={href}
+              className={`admin-nav-link${active ? " is-active" : ""}`}
+            >
+              <Icon className="size-4" aria-hidden="true" />
+              <span>{label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+    </aside>
+  );
+}

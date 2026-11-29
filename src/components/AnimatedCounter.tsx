@@ -1,51 +1,70 @@
+"use client";
+
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/all";
+import { useQuery } from "convex/react";
 import { useRef } from "react";
 
 import CountUp from "react-countup";
 import { useLocale } from "../i18n/LocaleContext";
+import { api } from "../../convex/_generated/api";
 
-gsap.registerPlugin(ScrollTrigger);
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 const AnimatedCounter = () => {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const published = useQuery(api.editorial.listCounters);
   const counterRef = useRef<HTMLDivElement>(null);
   const countersRef = useRef<HTMLDivElement[]>([]);
 
-  useGSAP(() => {
-    countersRef.current.forEach((counter, index) => {
-      const numberElement = counter.querySelector(
-        ".counter-number"
-      ) as HTMLElement;
-      const item = t.counterItems[index];
+  const items =
+    published && published.length > 0
+      ? published.map((item) => ({
+          value: item.value,
+          suffix: item.suffix,
+          label: item.label[locale] || item.label.en,
+        }))
+      : t.counterItems;
 
-      if (!numberElement) return;
+  useGSAP(
+    () => {
+      countersRef.current.forEach((counter, index) => {
+        const numberElement = counter.querySelector(
+          ".counter-number",
+        ) as HTMLElement;
+        const item = items[index];
 
-      gsap.set(numberElement, { innerText: "0" });
+        if (!numberElement || !item) return;
 
-      gsap.to(numberElement, {
-        innerText: item.value,
-        duration: 2.5,
-        ease: "power2.out",
-        snap: { innerText: 1 },
-        scrollTrigger: {
-          trigger: "#counter",
-          start: "top center",
-        },
-        onComplete: () => {
-          numberElement.textContent = `${item.value}${item.suffix}`;
-        },
-      });
-    }, counterRef);
-  }, [t.counterItems]);
+        gsap.set(numberElement, { innerText: "0" });
+
+        gsap.to(numberElement, {
+          innerText: item.value,
+          duration: 2.5,
+          ease: "power2.out",
+          snap: { innerText: 1 },
+          scrollTrigger: {
+            trigger: "#counter",
+            start: "top center",
+          },
+          onComplete: () => {
+            numberElement.textContent = `${item.value}${item.suffix}`;
+          },
+        });
+      }, counterRef);
+    },
+    { dependencies: [items.map((item) => `${item.value}${item.label}`).join("|")] },
+  );
 
   return (
     <div id="counter" ref={counterRef} className="padding-x-lg  mt-32">
       <div className="mx-auto grid-4-cols">
-        {t.counterItems.map((item, index) => (
+        {items.map((item, index) => (
           <div
-            key={item.label}
+            key={`${item.label}-${index}`}
             ref={(el: HTMLDivElement | null) => {
               if (el) countersRef.current[index] = el;
             }}

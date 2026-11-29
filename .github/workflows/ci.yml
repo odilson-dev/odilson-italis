@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop, feat/nextjs]
+  pull_request:
+    branches: [main, develop]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, typecheck, build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm tsc
+
+      - name: Build
+        run: pnpm build
+        env:
+          NEXT_PUBLIC_SITE_URL: https://odilson-italis.example
+          NEXT_PUBLIC_EMAILJS_SERVICE_ID: ci_placeholder
+          NEXT_PUBLIC_EMAILJS_TEMPLATE_ID: ci_placeholder
+          NEXT_PUBLIC_EMAILJS_PUBLIC_KEY: ci_placeholder
+
+  cloudflare-build:
+    name: OpenNext Cloudflare build
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build for Cloudflare Workers
+        run: pnpm exec opennextjs-cloudflare build
+        env:
+          NEXT_PUBLIC_SITE_URL: https://odilson-italis.example
+          NEXT_PUBLIC_EMAILJS_SERVICE_ID: ci_placeholder
+          NEXT_PUBLIC_EMAILJS_TEMPLATE_ID: ci_placeholder
+          NEXT_PUBLIC_EMAILJS_PUBLIC_KEY: ci_placeholder

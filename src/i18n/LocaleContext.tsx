@@ -1,10 +1,12 @@
+"use client";
+
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
   useMemo,
-  useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 
@@ -13,13 +15,27 @@ import { fr } from "./locales/fr";
 import type { Locale, Translations } from "./types";
 
 const STORAGE_KEY = "portfolio-locale";
+const LOCALE_EVENT = "portfolio-locale-change";
 
 const translations: Record<Locale, Translations> = { en, fr };
 
-function detectLocale(): Locale {
+function readLocale(): Locale {
   const stored = localStorage.getItem(STORAGE_KEY);
   if (stored === "en" || stored === "fr") return stored;
   return navigator.language.startsWith("fr") ? "fr" : "en";
+}
+
+function subscribe(onStoreChange: () => void) {
+  window.addEventListener("storage", onStoreChange);
+  window.addEventListener(LOCALE_EVENT, onStoreChange);
+  return () => {
+    window.removeEventListener("storage", onStoreChange);
+    window.removeEventListener(LOCALE_EVENT, onStoreChange);
+  };
+}
+
+function getServerSnapshot(): Locale {
+  return "en";
 }
 
 interface LocaleContextValue {
@@ -32,11 +48,11 @@ interface LocaleContextValue {
 const LocaleContext = createContext<LocaleContextValue | null>(null);
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(() => detectLocale());
+  const locale = useSyncExternalStore(subscribe, readLocale, getServerSnapshot);
 
   const setLocale = useCallback((next: Locale) => {
-    setLocaleState(next);
     localStorage.setItem(STORAGE_KEY, next);
+    window.dispatchEvent(new Event(LOCALE_EVENT));
   }, []);
 
   const toggleLocale = useCallback(() => {
@@ -52,7 +68,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(
     () => ({ locale, setLocale, toggleLocale, t }),
-    [locale, setLocale, toggleLocale, t]
+    [locale, setLocale, toggleLocale, t],
   );
 
   return (

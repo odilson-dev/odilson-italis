@@ -1,3 +1,5 @@
+"use client";
+
 const TitleHeader = ({ title, sub }: { title: string; sub: string }) => {
   return (
     <div className="flex flex-col items-center gap-5">

@@ -196,4 +196,23 @@ export default defineSchema({
   })
     .index("by_order", ["order"])
     .index("by_key", ["key"]),
+
+  inboxMessages: defineTable({
+    source: v.union(v.literal("contact_form"), v.literal("inbound")),
+    resendEmailId: v.optional(v.string()),
+    fromName: v.optional(v.string()),
+    fromEmail: v.string(),
+    toEmails: v.array(v.string()),
+    subject: v.string(),
+    text: v.optional(v.string()),
+    html: v.optional(v.string()),
+    locale: v.optional(v.union(v.literal("en"), v.literal("fr"))),
+    read: v.boolean(),
+    forwarded: v.boolean(),
+    receivedAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_receivedAt", ["receivedAt"])
+    .index("by_resendEmailId", ["resendEmailId"])
+    .index("by_fromEmail_and_receivedAt", ["fromEmail", "receivedAt"]),
 });

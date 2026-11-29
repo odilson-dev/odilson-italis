@@ -42,9 +42,6 @@ jobs:
         run: pnpm build
         env:
           NEXT_PUBLIC_SITE_URL: https://odilson-italis.example
-          NEXT_PUBLIC_EMAILJS_SERVICE_ID: ci_placeholder
-          NEXT_PUBLIC_EMAILJS_TEMPLATE_ID: ci_placeholder
-          NEXT_PUBLIC_EMAILJS_PUBLIC_KEY: ci_placeholder
           NEXT_PUBLIC_CONVEX_URL: https://example.convex.cloud
           NEXT_PUBLIC_CONVEX_SITE_URL: https://example.convex.site
 
@@ -74,8 +71,5 @@ jobs:
         run: pnpm exec opennextjs-cloudflare build
         env:
           NEXT_PUBLIC_SITE_URL: https://odilson-italis.example
-          NEXT_PUBLIC_EMAILJS_SERVICE_ID: ci_placeholder
-          NEXT_PUBLIC_EMAILJS_TEMPLATE_ID: ci_placeholder
-          NEXT_PUBLIC_EMAILJS_PUBLIC_KEY: ci_placeholder
           NEXT_PUBLIC_CONVEX_URL: https://example.convex.cloud
           NEXT_PUBLIC_CONVEX_SITE_URL: https://example.convex.site

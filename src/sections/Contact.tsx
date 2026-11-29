@@ -2,8 +2,7 @@
 
 import Image from "next/image";
 
-import emailjs from "@emailjs/browser";
-import { useQuery } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { useRef, useState } from "react";
 
 import { toast } from "sonner";
@@ -12,8 +11,9 @@ import { useLocale } from "../i18n/LocaleContext";
 import { api } from "../../convex/_generated/api";
 
 const Contact = () => {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const settings = useQuery(api.settings.get);
+  const submitContact = useMutation(api.emails.submitContact);
   const formRef = useRef(null);
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
@@ -25,7 +25,6 @@ const Contact = () => {
   const contactImage =
     settings?.resolvedContactImageUrl ?? "/images/shooting-2.png";
   const toName = settings?.contactToName ?? "Odilson Italis";
-  const toEmail = settings?.contactEmail ?? "italisodilsonwoodly@gmail.com";
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -34,46 +33,34 @@ const Contact = () => {
     setForm({ ...form, [name]: value });
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
     setLoading(true);
 
-    emailjs
-      .send(
-        process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID!,
-        process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID!,
-        {
-          from_name: form.name,
-          to_name: toName,
-          from_email: form.email,
-          to_email: toEmail,
-          message: form.message,
-        },
-        process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY!,
-      )
-      .then(
-        () => {
-          setLoading(false);
+    try {
+      await submitContact({
+        name: form.name,
+        email: form.email,
+        message: form.message,
+        locale: locale === "fr" ? "fr" : "en",
+      });
 
-          toast.success(t.contact.successTitle(form.name), {
-            description: t.contact.successDescription,
-            duration: 5000,
-          });
+      toast.success(t.contact.successTitle(form.name), {
+        description: t.contact.successDescription,
+        duration: 5000,
+      });
 
-          setForm({
-            name: "",
-            email: "",
-            message: "",
-          });
-        },
-        (error) => {
-          setLoading(false);
-          console.error(error);
-
-          toast.error(t.contact.errorMessage);
-        },
-      );
+      setForm({
+        name: "",
+        email: "",
+        message: "",
+      });
+    } catch (error) {
+      console.error(error);
+      toast.error(t.contact.errorMessage);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

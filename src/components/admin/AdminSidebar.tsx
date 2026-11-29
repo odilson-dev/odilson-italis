@@ -4,6 +4,7 @@ import {
   Award,
   Briefcase,
   FolderKanban,
+  Inbox,
   LayoutDashboard,
   MessageSquareQuote,
   Settings,
@@ -16,6 +17,7 @@ import { usePathname } from "next/navigation";
 
 const navItems = [
   { href: "/admin", label: "Tableau de bord", icon: LayoutDashboard, exact: true },
+  { href: "/admin/messages", label: "Messages", icon: Inbox },
   { href: "/admin/projects", label: "Projets", icon: FolderKanban },
   { href: "/admin/experience", label: "Experience", icon: Briefcase },
   {

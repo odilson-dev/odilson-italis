@@ -45,6 +45,8 @@ jobs:
           NEXT_PUBLIC_EMAILJS_SERVICE_ID: ci_placeholder
           NEXT_PUBLIC_EMAILJS_TEMPLATE_ID: ci_placeholder
           NEXT_PUBLIC_EMAILJS_PUBLIC_KEY: ci_placeholder
+          NEXT_PUBLIC_CONVEX_URL: https://example.convex.cloud
+          NEXT_PUBLIC_CONVEX_SITE_URL: https://example.convex.site
 
   cloudflare-build:
     name: OpenNext Cloudflare build
@@ -75,3 +77,5 @@ jobs:
           NEXT_PUBLIC_EMAILJS_SERVICE_ID: ci_placeholder
           NEXT_PUBLIC_EMAILJS_TEMPLATE_ID: ci_placeholder
           NEXT_PUBLIC_EMAILJS_PUBLIC_KEY: ci_placeholder
+          NEXT_PUBLIC_CONVEX_URL: https://example.convex.cloud
+          NEXT_PUBLIC_CONVEX_SITE_URL: https://example.convex.site

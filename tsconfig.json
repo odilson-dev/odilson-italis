@@ -41,7 +41,6 @@
   ],
   "exclude": [
     "node_modules",
-    "weather-app",
     "dist"
   ]
 }

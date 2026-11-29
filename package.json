@@ -4,7 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "next dev",
+    "dev": "concurrently -n web,convex -c cyan,magenta --kill-others-on-fail \"pnpm dev:frontend\" \"pnpm dev:backend\"",
+    "dev:frontend": "next dev",
     "dev:backend": "convex dev",
     "build": "next build",
     "start": "next start",
@@ -45,6 +46,7 @@
     "@types/react": "^19.2.5",
     "@types/react-dom": "^19.2.3",
     "@types/three": "^0.182.0",
+    "concurrently": "^10.0.7",
     "eslint": "^9.39.1",
     "eslint-config-next": "^15.5.29",
     "eslint-plugin-react-hooks": "^7.0.1",

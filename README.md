@@ -37,10 +37,16 @@ Fill in EmailJS and site URL values in `.env.local`.
 
 ### Development
 
-Run the Next.js app and Convex backend (two terminals):
+Start Next.js and Convex together:
 
 ```bash
 pnpm dev
+```
+
+Or run them separately:
+
+```bash
+pnpm dev:frontend
 pnpm dev:backend
 ```
 

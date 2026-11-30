@@ -25,7 +25,7 @@ const navItems = [
     label: "Temoignages",
     icon: MessageSquareQuote,
   },
-  { href: "/admin/about", label: "A propos / Hero", icon: UserRound },
+  { href: "/admin/about", label: "Hero / A propos / Stats", icon: UserRound },
   {
     href: "/admin/certifications",
     label: "Certifications",

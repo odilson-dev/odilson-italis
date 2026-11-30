@@ -4,6 +4,7 @@ import { useMutation, useQuery } from "convex/react";
 import { useEffect, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
+import { adminToastError, adminToastSuccess } from "@/lib/adminToast";
 import ImageUploadField from "./ImageUploadField";
 
 function LocalizedPair({
@@ -92,8 +93,6 @@ export default function EditorialManager() {
   const removeCounter = useMutation(api.editorial.removeCounter);
 
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
   const [heroForm, setHeroForm] = useState({
     shapingEn: "",
@@ -180,9 +179,10 @@ export default function EditorialManager() {
     <div className="admin-stack">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="admin-card-title">A propos / Hero</h2>
+          <h2 className="admin-card-title">Hero / A propos / Stats</h2>
           <p className="admin-card-copy">
-            Contenu editorial du hero, de la section A propos et des compteurs.
+            Contenu editorial du hero, de la section A propos, et des
+            statistiques affichees juste apres.
           </p>
         </div>
         {needsSeed ? (
@@ -192,19 +192,15 @@ export default function EditorialManager() {
             disabled={busy}
             onClick={async () => {
               setBusy(true);
-              setError(null);
-              setMessage(null);
               try {
                 const result = await seedFromLocales({});
-                setMessage(
+                adminToastSuccess(
                   result.skipped
                     ? "Le contenu editorial existe deja."
                     : "Contenu editorial importe.",
                 );
               } catch (err) {
-                setError(
-                  err instanceof Error ? err.message : "Echec de l'import.",
-                );
+                adminToastError(err, "Echec de l'import.");
               } finally {
                 setBusy(false);
               }
@@ -215,21 +211,11 @@ export default function EditorialManager() {
         ) : null}
       </div>
 
-      {message ? (
-        <p className="text-sm text-[var(--admin-muted)]">{message}</p>
-      ) : null}
-      {error ? (
-        <p role="alert" className="text-sm font-medium text-red-600">
-          {error}
-        </p>
-      ) : null}
-
       <form
         className="admin-form admin-card admin-stack"
         onSubmit={async (event) => {
           event.preventDefault();
           setBusy(true);
-          setError(null);
           try {
             await upsertHero({
               shaping: {
@@ -247,11 +233,9 @@ export default function EditorialManager() {
               bio: { en: heroForm.bioEn.trim(), fr: heroForm.bioFr.trim() },
               cta: { en: heroForm.ctaEn.trim(), fr: heroForm.ctaFr.trim() },
             });
-            setMessage("Hero enregistre.");
+            adminToastSuccess("Hero enregistre.");
           } catch (err) {
-            setError(
-              err instanceof Error ? err.message : "Echec de l'enregistrement.",
-            );
+            adminToastError(err, "Echec de l'enregistrement.");
           } finally {
             setBusy(false);
           }
@@ -343,7 +327,6 @@ export default function EditorialManager() {
             disabled={busy}
             onClick={async () => {
               setBusy(true);
-              setError(null);
               try {
                 await createHeroWord({
                   text: { en: "New", fr: "Nouveau" },
@@ -351,11 +334,9 @@ export default function EditorialManager() {
                   order: words.length,
                   published: true,
                 });
-                setMessage("Mot ajoute.");
+                adminToastSuccess("Mot ajoute.");
               } catch (err) {
-                setError(
-                  err instanceof Error ? err.message : "Ajout impossible.",
-                );
+                adminToastError(err, "Ajout impossible.");
               } finally {
                 setBusy(false);
               }
@@ -371,16 +352,11 @@ export default function EditorialManager() {
             disabled={busy}
             onSave={async (payload) => {
               setBusy(true);
-              setError(null);
               try {
                 await updateHeroWord(payload);
-                setMessage("Mot enregistre.");
+                adminToastSuccess("Mot enregistre.");
               } catch (err) {
-                setError(
-                  err instanceof Error
-                    ? err.message
-                    : "Echec de l'enregistrement.",
-                );
+                adminToastError(err, "Echec de l'enregistrement.");
               } finally {
                 setBusy(false);
               }
@@ -388,16 +364,11 @@ export default function EditorialManager() {
             onRemove={async () => {
               if (!window.confirm("Supprimer ce mot ?")) return;
               setBusy(true);
-              setError(null);
               try {
                 await removeHeroWord({ id: word._id });
-                setMessage("Mot supprime.");
+                adminToastSuccess("Mot supprime.");
               } catch (err) {
-                setError(
-                  err instanceof Error
-                    ? err.message
-                    : "Suppression impossible.",
-                );
+                adminToastError(err, "Suppression impossible.");
               } finally {
                 setBusy(false);
               }
@@ -411,7 +382,6 @@ export default function EditorialManager() {
         onSubmit={async (event) => {
           event.preventDefault();
           setBusy(true);
-          setError(null);
           try {
             await upsertAbout({
               title: {
@@ -445,11 +415,9 @@ export default function EditorialManager() {
               imageStorageId: aboutForm.imageStorageId ?? undefined,
               imageUrl: aboutForm.imageUrl ?? undefined,
             });
-            setMessage("A propos enregistre.");
+            adminToastSuccess("A propos enregistre.");
           } catch (err) {
-            setError(
-              err instanceof Error ? err.message : "Echec de l'enregistrement.",
-            );
+            adminToastError(err, "Echec de l'enregistrement.");
           } finally {
             setBusy(false);
           }
@@ -578,16 +546,21 @@ export default function EditorialManager() {
         </button>
       </form>
 
-      <section className="admin-card admin-stack">
+      <section id="stats" className="admin-card admin-stack">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="admin-card-title">Compteurs</h3>
+          <div>
+            <h3 className="admin-card-title">Statistiques</h3>
+            <p className="admin-card-copy">
+              Chiffres affiches juste apres la section A propos (annees,
+              projets, etc.).
+            </p>
+          </div>
           <button
             type="button"
             className="admin-btn-ghost"
             disabled={busy}
             onClick={async () => {
               setBusy(true);
-              setError(null);
               try {
                 await createCounter({
                   value: 0,
@@ -596,17 +569,15 @@ export default function EditorialManager() {
                   order: counters.length,
                   published: true,
                 });
-                setMessage("Compteur ajoute.");
+                adminToastSuccess("Statistique ajoutee.");
               } catch (err) {
-                setError(
-                  err instanceof Error ? err.message : "Ajout impossible.",
-                );
+                adminToastError(err, "Ajout impossible.");
               } finally {
                 setBusy(false);
               }
             }}
           >
-            Ajouter un compteur
+            Ajouter une statistique
           </button>
         </div>
         {counters.map((item) => (
@@ -616,33 +587,23 @@ export default function EditorialManager() {
             disabled={busy}
             onSave={async (payload) => {
               setBusy(true);
-              setError(null);
               try {
                 await updateCounter(payload);
-                setMessage("Compteur enregistre.");
+                adminToastSuccess("Statistique enregistree.");
               } catch (err) {
-                setError(
-                  err instanceof Error
-                    ? err.message
-                    : "Echec de l'enregistrement.",
-                );
+                adminToastError(err, "Echec de l'enregistrement.");
               } finally {
                 setBusy(false);
               }
             }}
             onRemove={async () => {
-              if (!window.confirm("Supprimer ce compteur ?")) return;
+              if (!window.confirm("Supprimer cette statistique ?")) return;
               setBusy(true);
-              setError(null);
               try {
                 await removeCounter({ id: item._id });
-                setMessage("Compteur supprime.");
+                adminToastSuccess("Statistique supprimee.");
               } catch (err) {
-                setError(
-                  err instanceof Error
-                    ? err.message
-                    : "Suppression impossible.",
-                );
+                adminToastError(err, "Suppression impossible.");
               } finally {
                 setBusy(false);
               }

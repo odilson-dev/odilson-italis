@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
+import { adminToastError, adminToastSuccess } from "@/lib/adminToast";
 import ImageUploadField from "./ImageUploadField";
 
 export type SkillFormValues = {
@@ -44,7 +45,6 @@ export default function SkillForm({
   const [values, setValues] = useState(initial);
   const [slugTouched, setSlugTouched] = useState(mode === "edit");
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const setField = <K extends keyof SkillFormValues>(
     key: K,
@@ -56,7 +56,6 @@ export default function SkillForm({
       className="admin-form admin-stack"
       onSubmit={async (event) => {
         event.preventDefault();
-        setError(null);
         setPending(true);
         const level = values.level.trim();
         const payload = {
@@ -71,14 +70,11 @@ export default function SkillForm({
         try {
           if (mode === "create") await createSkill(payload);
           else if (skillId) await updateSkill({ id: skillId, ...payload });
+          adminToastSuccess("Competence enregistree.");
           router.push("/admin/skills");
           router.refresh();
         } catch (err) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Impossible d'enregistrer la competence.",
-          );
+          adminToastError(err, "Impossible d'enregistrer la competence.");
         } finally {
           setPending(false);
         }
@@ -179,12 +175,6 @@ export default function SkillForm({
           }}
         />
       </div>
-
-      {error ? (
-        <p role="alert" className="text-sm font-medium text-red-600">
-          {error}
-        </p>
-      ) : null}
 
       <div className="flex flex-wrap gap-2">
         <button type="submit" className="admin-btn-primary" disabled={pending}>

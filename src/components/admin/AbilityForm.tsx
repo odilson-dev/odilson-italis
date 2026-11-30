@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
+import { adminToastError, adminToastSuccess } from "@/lib/adminToast";
 import ImageUploadField from "./ImageUploadField";
 
 export type AbilityFormValues = {
@@ -45,7 +46,6 @@ export default function AbilityForm({
   const [values, setValues] = useState(initial);
   const [slugTouched, setSlugTouched] = useState(mode === "edit");
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const setField = <K extends keyof AbilityFormValues>(
     key: K,
@@ -57,7 +57,6 @@ export default function AbilityForm({
       className="admin-form admin-stack"
       onSubmit={async (event) => {
         event.preventDefault();
-        setError(null);
         setPending(true);
         const payload = {
           slug: values.slug.trim(),
@@ -74,14 +73,11 @@ export default function AbilityForm({
         try {
           if (mode === "create") await createAbility(payload);
           else if (abilityId) await updateAbility({ id: abilityId, ...payload });
+          adminToastSuccess("Atout enregistre.");
           router.push("/admin/skills");
           router.refresh();
         } catch (err) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Impossible d'enregistrer l'atout.",
-          );
+          adminToastError(err, "Impossible d'enregistrer l'atout.");
         } finally {
           setPending(false);
         }
@@ -196,12 +192,6 @@ export default function AbilityForm({
           }}
         />
       </div>
-
-      {error ? (
-        <p role="alert" className="text-sm font-medium text-red-600">
-          {error}
-        </p>
-      ) : null}
 
       <div className="flex flex-wrap gap-2">
         <button type="submit" className="admin-btn-primary" disabled={pending}>

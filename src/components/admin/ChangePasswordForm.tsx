@@ -2,7 +2,9 @@
 
 import { useMutation } from "convex/react";
 import { useState } from "react";
+import { toast } from "sonner";
 import { api } from "../../../convex/_generated/api";
+import { adminToastSuccess } from "@/lib/adminToast";
 
 function mapChangePasswordError(
   error: string,
@@ -36,19 +38,17 @@ export default function ChangePasswordForm() {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
 
   return (
     <form
       className="admin-form admin-card admin-stack"
       onSubmit={async (event) => {
         event.preventDefault();
-        setError(null);
-        setMessage(null);
 
         if (newPassword !== confirmPassword) {
-          setError("La confirmation ne correspond pas au nouveau mot de passe.");
+          toast.error(
+            "La confirmation ne correspond pas au nouveau mot de passe.",
+          );
           return;
         }
 
@@ -61,7 +61,7 @@ export default function ChangePasswordForm() {
           });
           if (!result.success) {
             const err = result.userError;
-            setError(
+            toast.error(
               mapChangePasswordError(err.error, {
                 minimumLength:
                   "minimumLength" in err ? err.minimumLength : undefined,
@@ -76,9 +76,9 @@ export default function ChangePasswordForm() {
           setCurrentPassword("");
           setNewPassword("");
           setConfirmPassword("");
-          setMessage("Mot de passe mis a jour.");
+          adminToastSuccess("Mot de passe mis a jour.");
         } catch {
-          setError("Une erreur est survenue. Reessayez.");
+          toast.error("Une erreur est survenue. Reessayez.");
         } finally {
           setPending(false);
         }
@@ -134,15 +134,6 @@ export default function ChangePasswordForm() {
           minLength={8}
         />
       </div>
-
-      {message ? (
-        <p className="text-sm text-[var(--admin-muted)]">{message}</p>
-      ) : null}
-      {error ? (
-        <p role="alert" className="text-sm font-medium text-red-600">
-          {error}
-        </p>
-      ) : null}
 
       <button type="submit" className="admin-btn-primary" disabled={pending}>
         {pending ? "Enregistrement..." : "Mettre a jour le mot de passe"}

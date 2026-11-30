@@ -4,6 +4,7 @@ import { useMutation, useQuery } from "convex/react";
 import { useMemo, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
+import { adminToastError, adminToastSuccess } from "@/lib/adminToast";
 
 function formatWhen(ts: number) {
   return new Intl.DateTimeFormat("fr-FR", {
@@ -20,7 +21,6 @@ export default function InboxManager() {
   );
   const [filter, setFilter] = useState<"all" | "hello" | "unread">("hello");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     if (!messages) return [];
@@ -45,11 +45,13 @@ export default function InboxManager() {
 
   const onToggleRead = async (id: Id<"inboxMessages">, read: boolean) => {
     setBusy(true);
-    setError(null);
     try {
       await markRead({ id, read });
+      adminToastSuccess(
+        read ? "Message marque comme lu." : "Message marque comme non lu.",
+      );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erreur");
+      adminToastError(err, "Impossible de mettre a jour le message.");
     } finally {
       setBusy(false);
     }
@@ -92,8 +94,6 @@ export default function InboxManager() {
           </button>
         </div>
       </div>
-
-      {error ? <p className="admin-error">{error}</p> : null}
 
       {filtered.length === 0 ? (
         <p className="admin-muted">Aucun message pour ce filtre.</p>

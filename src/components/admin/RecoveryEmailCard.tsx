@@ -2,8 +2,10 @@
 
 import { useMutation, useQuery } from "convex/react";
 import { useState } from "react";
+import { toast } from "sonner";
 import { api } from "../../../convex/_generated/api";
 import { RECOVERY_EMAIL } from "../../../convex/lib/email";
+import { adminToastSuccess } from "@/lib/adminToast";
 
 const LINK_SECRET_KEY = "odilson-auth-link-recovery-secret";
 
@@ -30,7 +32,6 @@ export default function RecoveryEmailCard() {
   const status = useQuery(api.users.getRecoveryEmailStatus);
   const startLink = useMutation(api.authLinkEmail.startLinkRecoveryEmail);
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
 
   if (status === undefined) {
@@ -64,22 +65,16 @@ export default function RecoveryEmailCard() {
             Email a lier:{" "}
             <strong className="text-[var(--admin-fg)]">{RECOVERY_EMAIL}</strong>
           </p>
-          {error ? (
-            <p role="alert" className="text-sm font-medium text-red-600">
-              {error}
-            </p>
-          ) : null}
           <button
             type="button"
             className="admin-btn-primary"
             disabled={pending}
             onClick={async () => {
               setPending(true);
-              setError(null);
               try {
                 const result = await startLink({});
                 if (!result.success) {
-                  setError(
+                  toast.error(
                     mapLinkError(
                       result.userError.error,
                       "retryAfterMs" in result.userError
@@ -91,8 +86,9 @@ export default function RecoveryEmailCard() {
                 }
                 sessionStorage.setItem(LINK_SECRET_KEY, result.browserSecret);
                 setSentTo(result.sentTo);
+                adminToastSuccess("Email de confirmation envoye.");
               } catch {
-                setError("Une erreur est survenue. Reessayez.");
+                toast.error("Une erreur est survenue. Reessayez.");
               } finally {
                 setPending(false);
               }

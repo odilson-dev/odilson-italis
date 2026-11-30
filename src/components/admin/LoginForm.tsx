@@ -6,7 +6,9 @@ import { useQuery } from "convex/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 import { api } from "../../../convex/_generated/api";
+import { adminToastSuccess } from "@/lib/adminToast";
 
 function mapAuthError(error: string): string {
   switch (error) {
@@ -49,7 +51,6 @@ export default function LoginForm() {
   const [signupPreferred, setSignupPreferred] = useState(true);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
 
   const allowSignup = hasAdmin === false;
   const pending = signInPending || signUpPending;
@@ -66,19 +67,21 @@ export default function LoginForm() {
       className="admin-form flex w-full flex-col gap-5"
       onSubmit={async (event) => {
         event.preventDefault();
-        setError(null);
 
         const result = isSignUp
           ? await signUp({ username, password })
           : await signIn({ username, password });
 
         if (result.status === "complete") {
+          adminToastSuccess(
+            isSignUp ? "Compte cree." : "Connexion reussie.",
+          );
           router.replace("/admin");
           router.refresh();
           return;
         }
 
-        setError(mapAuthError(result.userError.error));
+        toast.error(mapAuthError(result.userError.error));
       }}
     >
       {allowSignup ? (
@@ -117,12 +120,6 @@ export default function LoginForm() {
         />
       </div>
 
-      {error ? (
-        <p role="alert" className="text-sm font-medium text-red-600">
-          {error}
-        </p>
-      ) : null}
-
       <button type="submit" className="admin-btn-primary" disabled={pending}>
         {pending
           ? isSignUp
@@ -148,7 +145,6 @@ export default function LoginForm() {
           className="admin-btn-ghost"
           disabled={pending}
           onClick={() => {
-            setError(null);
             setSignupPreferred((prev) => !prev);
           }}
         >

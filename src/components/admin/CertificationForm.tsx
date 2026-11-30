@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
+import { adminToastError, adminToastSuccess } from "@/lib/adminToast";
 import ImageUploadField from "./ImageUploadField";
 
 export type CertificationFormValues = {
@@ -50,7 +51,6 @@ export default function CertificationForm({
   const [values, setValues] = useState(initial);
   const [slugTouched, setSlugTouched] = useState(mode === "edit");
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const setField = <K extends keyof CertificationFormValues>(
     key: K,
@@ -64,7 +64,6 @@ export default function CertificationForm({
       className="admin-form admin-stack"
       onSubmit={async (event) => {
         event.preventDefault();
-        setError(null);
         setPending(true);
 
         const payload = {
@@ -85,14 +84,11 @@ export default function CertificationForm({
           } else if (certificationId) {
             await updateCertification({ id: certificationId, ...payload });
           }
+          adminToastSuccess("Certification enregistree.");
           router.push("/admin/certifications");
           router.refresh();
         } catch (err) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Impossible d'enregistrer la certification.",
-          );
+          adminToastError(err, "Impossible d'enregistrer la certification.");
         } finally {
           setPending(false);
         }
@@ -232,12 +228,6 @@ export default function CertificationForm({
           }}
         />
       </div>
-
-      {error ? (
-        <p role="alert" className="text-sm font-medium text-red-600">
-          {error}
-        </p>
-      ) : null}
 
       <div className="flex flex-wrap gap-2">
         <button type="submit" className="admin-btn-primary" disabled={pending}>

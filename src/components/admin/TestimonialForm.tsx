@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
+import { adminToastError, adminToastSuccess } from "@/lib/adminToast";
 import ImageUploadField from "./ImageUploadField";
 
 export type TestimonialFormValues = {
@@ -49,7 +50,6 @@ export default function TestimonialForm({
   const [values, setValues] = useState(initial);
   const [slugTouched, setSlugTouched] = useState(mode === "edit");
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const setField = <K extends keyof TestimonialFormValues>(
     key: K,
@@ -63,7 +63,6 @@ export default function TestimonialForm({
       className="admin-form admin-stack"
       onSubmit={async (event) => {
         event.preventDefault();
-        setError(null);
         setPending(true);
 
         const payload = {
@@ -83,14 +82,11 @@ export default function TestimonialForm({
           } else if (testimonialId) {
             await updateTestimonial({ id: testimonialId, ...payload });
           }
+          adminToastSuccess("Temoignage enregistre.");
           router.push("/admin/testimonials");
           router.refresh();
         } catch (err) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Impossible d'enregistrer le temoignage.",
-          );
+          adminToastError(err, "Impossible d'enregistrer le temoignage.");
         } finally {
           setPending(false);
         }
@@ -220,12 +216,6 @@ export default function TestimonialForm({
           }}
         />
       </div>
-
-      {error ? (
-        <p role="alert" className="text-sm font-medium text-red-600">
-          {error}
-        </p>
-      ) : null}
 
       <div className="flex flex-wrap gap-2">
         <button type="submit" className="admin-btn-primary" disabled={pending}>

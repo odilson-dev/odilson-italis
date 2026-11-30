@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
+import { adminToastError, adminToastSuccess } from "@/lib/adminToast";
 
 export default function SkillsManager() {
   const skills = useQuery(api.skills.listAllSkills);
@@ -17,8 +18,6 @@ export default function SkillsManager() {
   const reorderAbilities = useMutation(api.skills.reorderAbilities);
 
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
   if (skills === undefined || abilities === undefined) {
     return <p className="text-sm text-[var(--admin-muted)]">Chargement...</p>;
@@ -43,21 +42,15 @@ export default function SkillsManager() {
               disabled={busy}
               onClick={async () => {
                 setBusy(true);
-                setError(null);
-                setMessage(null);
                 try {
                   const result = await seedFromLocales({});
-                  setMessage(
+                  adminToastSuccess(
                     result.skipped
                       ? "Les competences existent deja."
                       : `${result.skills} competences et ${result.abilities} atouts importes.`,
                   );
                 } catch (err) {
-                  setError(
-                    err instanceof Error
-                      ? err.message
-                      : "Echec de l'import.",
-                  );
+                  adminToastError(err, "Echec de l'import.");
                 } finally {
                   setBusy(false);
                 }
@@ -68,15 +61,6 @@ export default function SkillsManager() {
           ) : null}
         </div>
       </div>
-
-      {message ? (
-        <p className="text-sm text-[var(--admin-muted)]">{message}</p>
-      ) : null}
-      {error ? (
-        <p role="alert" className="text-sm font-medium text-red-600">
-          {error}
-        </p>
-      ) : null}
 
       <section className="admin-stack">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -144,6 +128,9 @@ export default function SkillsManager() {
                         setBusy(true);
                         try {
                           await reorderSkills({ orderedIds: next });
+                          adminToastSuccess("Ordre mis a jour.");
+                        } catch (err) {
+                          adminToastError(err, "Impossible de reordonner.");
                         } finally {
                           setBusy(false);
                         }
@@ -165,6 +152,9 @@ export default function SkillsManager() {
                         setBusy(true);
                         try {
                           await reorderSkills({ orderedIds: next });
+                          adminToastSuccess("Ordre mis a jour.");
+                        } catch (err) {
+                          adminToastError(err, "Impossible de reordonner.");
                         } finally {
                           setBusy(false);
                         }
@@ -189,12 +179,9 @@ export default function SkillsManager() {
                           await removeSkill({
                             id: item._id as Id<"skills">,
                           });
+                          adminToastSuccess("Suppression effectuee.");
                         } catch (err) {
-                          setError(
-                            err instanceof Error
-                              ? err.message
-                              : "Suppression impossible.",
-                          );
+                          adminToastError(err, "Suppression impossible.");
                         } finally {
                           setBusy(false);
                         }
@@ -274,6 +261,9 @@ export default function SkillsManager() {
                         setBusy(true);
                         try {
                           await reorderAbilities({ orderedIds: next });
+                          adminToastSuccess("Ordre mis a jour.");
+                        } catch (err) {
+                          adminToastError(err, "Impossible de reordonner.");
                         } finally {
                           setBusy(false);
                         }
@@ -295,6 +285,9 @@ export default function SkillsManager() {
                         setBusy(true);
                         try {
                           await reorderAbilities({ orderedIds: next });
+                          adminToastSuccess("Ordre mis a jour.");
+                        } catch (err) {
+                          adminToastError(err, "Impossible de reordonner.");
                         } finally {
                           setBusy(false);
                         }
@@ -319,12 +312,9 @@ export default function SkillsManager() {
                           await removeAbility({
                             id: item._id as Id<"abilities">,
                           });
+                          adminToastSuccess("Suppression effectuee.");
                         } catch (err) {
-                          setError(
-                            err instanceof Error
-                              ? err.message
-                              : "Suppression impossible.",
-                          );
+                          adminToastError(err, "Suppression impossible.");
                         } finally {
                           setBusy(false);
                         }

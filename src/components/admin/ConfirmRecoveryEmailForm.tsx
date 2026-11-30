@@ -4,7 +4,9 @@ import { useMutation } from "convex/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 import { api } from "../../../convex/_generated/api";
+import { adminToastSuccess } from "@/lib/adminToast";
 import { LINK_SECRET_KEY } from "./RecoveryEmailCard";
 
 function mapCompleteError(error: string): string {
@@ -32,7 +34,6 @@ export default function ConfirmRecoveryEmailForm({
   const router = useRouter();
   const completeLink = useMutation(api.authLinkEmail.completeLinkRecoveryEmail);
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [doneEmail, setDoneEmail] = useState<string | null>(null);
 
   if (doneEmail !== null) {
@@ -55,21 +56,15 @@ export default function ConfirmRecoveryEmailForm({
         Confirmez le lien recu par email pour activer la recuperation de mot de
         passe.
       </p>
-      {error ? (
-        <p role="alert" className="text-sm font-medium text-red-600">
-          {error}
-        </p>
-      ) : null}
       <button
         type="button"
         className="admin-btn-primary"
         disabled={pending}
         onClick={async () => {
           setPending(true);
-          setError(null);
           const browserSecret = sessionStorage.getItem(LINK_SECRET_KEY);
           if (!browserSecret) {
-            setError(
+            toast.error(
               "Secret manquant. Relancez la liaison depuis Parametres dans ce navigateur.",
             );
             setPending(false);
@@ -78,14 +73,15 @@ export default function ConfirmRecoveryEmailForm({
           try {
             const result = await completeLink({ emailCode, browserSecret });
             if (!result.success) {
-              setError(mapCompleteError(result.userError.error));
+              toast.error(mapCompleteError(result.userError.error));
               return;
             }
             sessionStorage.removeItem(LINK_SECRET_KEY);
             setDoneEmail(result.email);
+            adminToastSuccess("Email de recuperation lie.");
             router.refresh();
           } catch {
-            setError("Une erreur est survenue. Reessayez.");
+            toast.error("Une erreur est survenue. Reessayez.");
           } finally {
             setPending(false);
           }

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
+import { adminToastError, adminToastSuccess } from "@/lib/adminToast";
 
 export default function CommunityManager() {
   const data = useQuery(api.community.getAdmin);
@@ -15,8 +16,6 @@ export default function CommunityManager() {
   const reorderPhotos = useMutation(api.community.reorderPhotos);
 
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
   const [form, setForm] = useState({
     slug: "coding-club-cayes",
@@ -84,19 +83,15 @@ export default function CommunityManager() {
             disabled={busy}
             onClick={async () => {
               setBusy(true);
-              setError(null);
-              setMessage(null);
               try {
                 const result = await seedFromLocales({});
-                setMessage(
+                adminToastSuccess(
                   result.skipped
                     ? "Le contenu communaute existe deja."
                     : "Contenu communaute importe.",
                 );
               } catch (err) {
-                setError(
-                  err instanceof Error ? err.message : "Echec de l'import.",
-                );
+                adminToastError(err, "Echec de l'import.");
               } finally {
                 setBusy(false);
               }
@@ -107,21 +102,11 @@ export default function CommunityManager() {
         ) : null}
       </div>
 
-      {message ? (
-        <p className="text-sm text-[var(--admin-muted)]">{message}</p>
-      ) : null}
-      {error ? (
-        <p role="alert" className="text-sm font-medium text-red-600">
-          {error}
-        </p>
-      ) : null}
-
       <form
         className="admin-form admin-card admin-stack"
         onSubmit={async (event) => {
           event.preventDefault();
           setBusy(true);
-          setError(null);
           try {
             await upsertHighlight({
               slug: form.slug.trim(),
@@ -157,13 +142,9 @@ export default function CommunityManager() {
               githubUrl: form.githubUrl.trim(),
               published: form.published,
             });
-            setMessage("Highlight enregistre.");
+            adminToastSuccess("Highlight enregistre.");
           } catch (err) {
-            setError(
-              err instanceof Error
-                ? err.message
-                : "Echec de l'enregistrement.",
-            );
+            adminToastError(err, "Echec de l'enregistrement.");
           } finally {
             setBusy(false);
           }
@@ -478,6 +459,9 @@ export default function CommunityManager() {
                         setBusy(true);
                         try {
                           await reorderPhotos({ orderedIds: next });
+                          adminToastSuccess("Ordre mis a jour.");
+                        } catch (err) {
+                          adminToastError(err, "Impossible de reordonner.");
                         } finally {
                           setBusy(false);
                         }
@@ -499,6 +483,9 @@ export default function CommunityManager() {
                         setBusy(true);
                         try {
                           await reorderPhotos({ orderedIds: next });
+                          adminToastSuccess("Ordre mis a jour.");
+                        } catch (err) {
+                          adminToastError(err, "Impossible de reordonner.");
                         } finally {
                           setBusy(false);
                         }
@@ -517,12 +504,9 @@ export default function CommunityManager() {
                           await removePhoto({
                             id: photo._id as Id<"communityPhotos">,
                           });
+                          adminToastSuccess("Suppression effectuee.");
                         } catch (err) {
-                          setError(
-                            err instanceof Error
-                              ? err.message
-                              : "Suppression impossible.",
-                          );
+                          adminToastError(err, "Suppression impossible.");
                         } finally {
                           setBusy(false);
                         }

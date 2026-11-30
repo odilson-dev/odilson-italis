@@ -23,8 +23,9 @@ const modules = [
     href: "/admin/testimonials",
   },
   {
-    title: "A propos / Hero",
-    description: "Hero, a propos et compteurs du site public.",
+    title: "Hero / A propos / Stats",
+    description:
+      "Hero, section A propos, et statistiques affichees juste apres.",
     href: "/admin/about",
   },
   {

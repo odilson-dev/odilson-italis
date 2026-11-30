@@ -4,7 +4,9 @@ import { useCompletePasswordRecovery } from "@convex-dev/auth/methods/email-pass
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { api } from "../../../convex/_generated/api";
+import { adminToastSuccess } from "@/lib/adminToast";
 
 function mapPasswordError(
   error: string,
@@ -28,10 +30,10 @@ export default function ResetPasswordForm({ emailCode }: { emailCode: string }) 
   const router = useRouter();
   const state = useCompletePasswordRecovery(api.auth, { emailCode });
   const [newPassword, setNewPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (state.status === "complete") {
+      adminToastSuccess("Mot de passe mis a jour.");
       router.replace("/admin");
       router.refresh();
     }
@@ -92,7 +94,6 @@ export default function ResetPasswordForm({ emailCode }: { emailCode: string }) 
       className="admin-form flex w-full flex-col gap-5"
       onSubmit={async (event) => {
         event.preventDefault();
-        setError(null);
         const result = await state.completePasswordRecovery({ newPassword });
         if (result.status === "complete") {
           return;
@@ -101,7 +102,7 @@ export default function ResetPasswordForm({ emailCode }: { emailCode: string }) 
         if (err.error === "INVALID_CHALLENGE" || err.error === "INCORRECT_CODE") {
           return;
         }
-        setError(
+        toast.error(
           mapPasswordError(err.error, {
             minimumLength:
               "minimumLength" in err ? err.minimumLength : undefined,
@@ -125,12 +126,6 @@ export default function ResetPasswordForm({ emailCode }: { emailCode: string }) 
           minLength={8}
         />
       </div>
-
-      {error ? (
-        <p role="alert" className="text-sm font-medium text-red-600">
-          {error}
-        </p>
-      ) : null}
 
       <button
         type="submit"

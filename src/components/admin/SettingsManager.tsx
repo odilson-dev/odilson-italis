@@ -4,6 +4,7 @@ import { useMutation, useQuery } from "convex/react";
 import { useEffect, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
+import { adminToastError, adminToastSuccess } from "@/lib/adminToast";
 import ChangePasswordForm from "./ChangePasswordForm";
 import ImageUploadField from "./ImageUploadField";
 import RecoveryEmailCard from "./RecoveryEmailCard";
@@ -18,8 +19,6 @@ export default function SettingsManager() {
   const removeSocial = useMutation(api.settings.removeSocial);
 
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
   const [form, setForm] = useState({
     displayName: "",
@@ -78,19 +77,15 @@ export default function SettingsManager() {
             disabled={busy}
             onClick={async () => {
               setBusy(true);
-              setError(null);
-              setMessage(null);
               try {
                 const result = await seedFromLocales({});
-                setMessage(
+                adminToastSuccess(
                   result.skipped
                     ? "Les parametres existent deja."
                     : "Parametres importes.",
                 );
               } catch (err) {
-                setError(
-                  err instanceof Error ? err.message : "Echec de l'import.",
-                );
+                adminToastError(err, "Echec de l'import.");
               } finally {
                 setBusy(false);
               }
@@ -101,15 +96,6 @@ export default function SettingsManager() {
         ) : null}
       </div>
 
-      {message ? (
-        <p className="text-sm text-[var(--admin-muted)]">{message}</p>
-      ) : null}
-      {error ? (
-        <p role="alert" className="text-sm font-medium text-red-600">
-          {error}
-        </p>
-      ) : null}
-
       <RecoveryEmailCard />
       <ChangePasswordForm />
 
@@ -118,7 +104,6 @@ export default function SettingsManager() {
         onSubmit={async (event) => {
           event.preventDefault();
           setBusy(true);
-          setError(null);
           try {
             await upsert({
               displayName: form.displayName.trim(),
@@ -132,13 +117,9 @@ export default function SettingsManager() {
               contactImageStorageId: form.contactImageStorageId ?? undefined,
               contactImageUrl: form.contactImageUrl ?? undefined,
             });
-            setMessage("Parametres enregistres.");
+            adminToastSuccess("Parametres enregistres.");
           } catch (err) {
-            setError(
-              err instanceof Error
-                ? err.message
-                : "Echec de l'enregistrement.",
-            );
+            adminToastError(err, "Echec de l'enregistrement.");
           } finally {
             setBusy(false);
           }
@@ -292,7 +273,6 @@ export default function SettingsManager() {
             disabled={busy}
             onClick={async () => {
               setBusy(true);
-              setError(null);
               try {
                 await createSocial({
                   key: `custom-${Date.now()}`,
@@ -301,11 +281,9 @@ export default function SettingsManager() {
                   order: socials.length,
                   published: true,
                 });
-                setMessage("Lien social ajoute.");
+                adminToastSuccess("Lien social ajoute.");
               } catch (err) {
-                setError(
-                  err instanceof Error ? err.message : "Ajout impossible.",
-                );
+                adminToastError(err, "Ajout impossible.");
               } finally {
                 setBusy(false);
               }
@@ -324,16 +302,11 @@ export default function SettingsManager() {
             disabled={busy}
             onSave={async (payload) => {
               setBusy(true);
-              setError(null);
               try {
                 await updateSocial(payload);
-                setMessage("Lien social enregistre.");
+                adminToastSuccess("Lien social enregistre.");
               } catch (err) {
-                setError(
-                  err instanceof Error
-                    ? err.message
-                    : "Echec de l'enregistrement.",
-                );
+                adminToastError(err, "Echec de l'enregistrement.");
               } finally {
                 setBusy(false);
               }
@@ -341,16 +314,11 @@ export default function SettingsManager() {
             onRemove={async () => {
               if (!window.confirm(`Supprimer « ${link.label} » ?`)) return;
               setBusy(true);
-              setError(null);
               try {
                 await removeSocial({ id: link._id });
-                setMessage("Lien social supprime.");
+                adminToastSuccess("Lien social supprime.");
               } catch (err) {
-                setError(
-                  err instanceof Error
-                    ? err.message
-                    : "Suppression impossible.",
-                );
+                adminToastError(err, "Suppression impossible.");
               } finally {
                 setBusy(false);
               }

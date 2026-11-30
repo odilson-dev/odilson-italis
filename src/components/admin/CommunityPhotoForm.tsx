@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
+import { adminToastError, adminToastSuccess } from "@/lib/adminToast";
 import ImageUploadField from "./ImageUploadField";
 
 export type CommunityPhotoFormValues = {
@@ -34,7 +35,6 @@ export default function CommunityPhotoForm({
   const updatePhoto = useMutation(api.community.updatePhoto);
   const [values, setValues] = useState(initial);
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const setField = <K extends keyof CommunityPhotoFormValues>(
     key: K,
@@ -46,7 +46,6 @@ export default function CommunityPhotoForm({
       className="admin-form admin-stack"
       onSubmit={async (event) => {
         event.preventDefault();
-        setError(null);
         setPending(true);
         const payload = {
           alt: { en: values.altEn.trim(), fr: values.altFr.trim() },
@@ -63,14 +62,11 @@ export default function CommunityPhotoForm({
         try {
           if (mode === "create") await createPhoto(payload);
           else if (photoId) await updatePhoto({ id: photoId, ...payload });
+          adminToastSuccess("Photo enregistree.");
           router.push("/admin/community");
           router.refresh();
         } catch (err) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Impossible d'enregistrer la photo.",
-          );
+          adminToastError(err, "Impossible d'enregistrer la photo.");
         } finally {
           setPending(false);
         }
@@ -175,12 +171,6 @@ export default function CommunityPhotoForm({
           }}
         />
       </div>
-
-      {error ? (
-        <p role="alert" className="text-sm font-medium text-red-600">
-          {error}
-        </p>
-      ) : null}
 
       <div className="flex flex-wrap gap-2">
         <button type="submit" className="admin-btn-primary" disabled={pending}>

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
+import { adminToastError, adminToastSuccess } from "@/lib/adminToast";
 import ImageUploadField from "./ImageUploadField";
 
 export type ExperienceFormValues = {
@@ -63,7 +64,6 @@ export default function ExperienceForm({
   const [values, setValues] = useState(initial);
   const [slugTouched, setSlugTouched] = useState(mode === "edit");
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const setField = <K extends keyof ExperienceFormValues>(
     key: K,
@@ -77,7 +77,6 @@ export default function ExperienceForm({
       className="admin-form admin-stack"
       onSubmit={async (event) => {
         event.preventDefault();
-        setError(null);
         setPending(true);
 
         const payload = {
@@ -104,14 +103,11 @@ export default function ExperienceForm({
           } else if (experienceId) {
             await updateExperience({ id: experienceId, ...payload });
           }
+          adminToastSuccess("Experience enregistree.");
           router.push("/admin/experience");
           router.refresh();
         } catch (err) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Impossible d'enregistrer l'experience.",
-          );
+          adminToastError(err, "Impossible d'enregistrer l'experience.");
         } finally {
           setPending(false);
         }
@@ -313,12 +309,6 @@ export default function ExperienceForm({
           }}
         />
       </div>
-
-      {error ? (
-        <p role="alert" className="text-sm font-medium text-red-600">
-          {error}
-        </p>
-      ) : null}
 
       <div className="flex flex-wrap gap-2">
         <button type="submit" className="admin-btn-primary" disabled={pending}>

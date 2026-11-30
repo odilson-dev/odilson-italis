@@ -3,8 +3,10 @@
 import { useStartPasswordRecovery } from "@convex-dev/auth/methods/email-password/react";
 import Link from "next/link";
 import { useState } from "react";
+import { toast } from "sonner";
 import { api } from "../../../convex/_generated/api";
 import { RECOVERY_EMAIL } from "../../../convex/lib/email";
+import { adminToastSuccess } from "@/lib/adminToast";
 
 function mapRecoveryError(error: string, retryAfterMs?: number): string {
   switch (error) {
@@ -24,7 +26,6 @@ function mapRecoveryError(error: string, retryAfterMs?: number): string {
 export default function ForgotPasswordForm() {
   const { startPasswordRecovery, pending } = useStartPasswordRecovery(api.auth);
   const [email, setEmail] = useState(RECOVERY_EMAIL);
-  const [error, setError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
 
   if (sentTo !== null) {
@@ -51,13 +52,13 @@ export default function ForgotPasswordForm() {
       className="admin-form flex w-full flex-col gap-5"
       onSubmit={async (event) => {
         event.preventDefault();
-        setError(null);
         const result = await startPasswordRecovery({ email: email.trim() });
         if (result.success) {
+          adminToastSuccess("Lien de reinitialisation envoye.");
           setSentTo(result.sentTo);
           return;
         }
-        setError(
+        toast.error(
           mapRecoveryError(
             result.userError.error,
             "retryAfterMs" in result.userError
@@ -80,12 +81,6 @@ export default function ForgotPasswordForm() {
           disabled={pending}
         />
       </div>
-
-      {error ? (
-        <p role="alert" className="text-sm font-medium text-red-600">
-          {error}
-        </p>
-      ) : null}
 
       <button type="submit" className="admin-btn-primary" disabled={pending}>
         {pending ? "Envoi..." : "Envoyer le lien"}

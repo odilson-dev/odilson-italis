@@ -9,6 +9,7 @@
  */
 
 import type * as auth from "../auth.js";
+import type * as authLinkEmail from "../authLinkEmail.js";
 import type * as certifications from "../certifications.js";
 import type * as community from "../community.js";
 import type * as editorial from "../editorial.js";
@@ -35,6 +36,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
+  authLinkEmail: typeof authLinkEmail;
   certifications: typeof certifications;
   community: typeof community;
   editorial: typeof editorial;
@@ -84,5 +86,6 @@ export declare const components: {
   auth: import("@convex-dev/auth/_generated/component.js").ComponentApi<"auth">;
   authPassword: import("@convex-dev/auth/components/password/_generated/component.js").ComponentApi<"authPassword">;
   authUsername: import("@convex-dev/auth/components/username/_generated/component.js").ComponentApi<"authUsername">;
+  authEmail: import("@convex-dev/auth/components/email/_generated/component.js").ComponentApi<"authEmail">;
   resend: import("@convex-dev/resend/_generated/component.js").ComponentApi<"resend">;
 };

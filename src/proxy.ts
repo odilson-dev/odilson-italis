@@ -4,7 +4,11 @@ import {
   nextjsProxyRedirect,
 } from "@/lib/convexAuth";
 
-const publicAdminAuthPaths = new Set(["/admin/login"]);
+const publicAdminAuthPaths = new Set([
+  "/admin/login",
+  "/admin/forgot-password",
+  "/admin/reset-password",
+]);
 
 const authProxy = convexAuthNextjsProxy(async (request, { isAuthenticated }) => {
   const path = request.nextUrl.pathname;
@@ -16,7 +20,12 @@ const authProxy = convexAuthNextjsProxy(async (request, { isAuthenticated }) => 
     return nextjsProxyRedirect(request, "/admin/login");
   }
 
-  if (path === "/admin/login" && authed) {
+  if (
+    (path === "/admin/login" ||
+      path === "/admin/forgot-password" ||
+      path === "/admin/reset-password") &&
+    authed
+  ) {
     return nextjsProxyRedirect(request, "/admin");
   }
 });

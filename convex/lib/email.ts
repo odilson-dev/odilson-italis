@@ -1,6 +1,8 @@
 export const HELLO_ADDRESS = "hello@odilsonitalis.com";
 export const HELLO_FROM = "Odilson Italis <hello@odilsonitalis.com>";
 export const FORWARD_ADDRESS = "italisodilsonwoodly@gmail.com";
+/** Verified recovery mailbox for the single admin account. */
+export const RECOVERY_EMAIL = FORWARD_ADDRESS;
 
 export const CONTACT_COOLDOWN_MS = 2 * 60 * 1000;
 export const MAX_NAME_LENGTH = 120;

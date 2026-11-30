@@ -4,7 +4,9 @@ import { useMutation, useQuery } from "convex/react";
 import { useEffect, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
+import ChangePasswordForm from "./ChangePasswordForm";
 import ImageUploadField from "./ImageUploadField";
+import RecoveryEmailCard from "./RecoveryEmailCard";
 
 export default function SettingsManager() {
   const settings = useQuery(api.settings.get);
@@ -107,6 +109,9 @@ export default function SettingsManager() {
           {error}
         </p>
       ) : null}
+
+      <RecoveryEmailCard />
+      <ChangePasswordForm />
 
       <form
         className="admin-form admin-card admin-stack"

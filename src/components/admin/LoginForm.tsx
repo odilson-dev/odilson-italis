@@ -3,6 +3,7 @@
 import { useSignInWithUsernamePassword } from "@convex-dev/auth/methods/username-password/react";
 import { useSignUpWithUsernamePassword } from "@convex-dev/auth/methods/username-password/react";
 import { useQuery } from "convex/react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api } from "../../../convex/_generated/api";
@@ -131,6 +132,15 @@ export default function LoginForm() {
             ? "Creer le compte admin"
             : "Se connecter"}
       </button>
+
+      {!isSignUp ? (
+        <Link
+          href="/admin/forgot-password"
+          className="text-center text-sm text-[var(--admin-muted)] underline-offset-4 hover:underline"
+        >
+          Mot de passe oublie ?
+        </Link>
+      ) : null}
 
       {allowSignup ? (
         <button

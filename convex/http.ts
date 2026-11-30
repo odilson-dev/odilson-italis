@@ -37,7 +37,7 @@ http.route({
         "svix-id": svixId,
         "svix-timestamp": svixTimestamp,
         "svix-signature": svixSignature,
-      }) as ResendWebhookEvent;
+      }) as unknown as ResendWebhookEvent;
     } catch {
       return new Response("Invalid signature", { status: 400 });
     }

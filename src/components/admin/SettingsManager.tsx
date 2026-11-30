@@ -225,7 +225,9 @@ export default function SettingsManager() {
             />
           </div>
           <div>
-            <label htmlFor="contactEmail">Email destinataire</label>
+            <label htmlFor="contactEmail">
+              Email de notification (ex. Gmail)
+            </label>
             <input
               id="contactEmail"
               type="email"

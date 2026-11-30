@@ -205,7 +205,7 @@ export const seedFromLocales = mutation({
         profileImageUrl: "/images/profile.png",
         contactImageUrl: "/images/shooting-2.png",
         resumeUrl: "https://rxresu.me/odilson-dev/odilson-italis-resume",
-        contactEmail: "italisodilsonwoodly@gmail.com",
+        contactEmail: "italisodilsonwoodly@gmail.com", // notify destination (Gmail); public from-address is hello@odilsonitalis.com
         contactToName: "Odilson Italis",
         updatedAt: now,
       });

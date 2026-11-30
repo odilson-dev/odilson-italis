@@ -12,7 +12,7 @@ function mapChangePasswordError(
 ): string {
   switch (error) {
     case "NOT_LOGGED_IN":
-      return "Vous devez etre connecte.";
+      return "Vous devez être connecté.";
     case "INVALID_CREDENTIALS":
       return "Mot de passe actuel incorrect.";
     case "PASSWORD_TOO_SHORT":
@@ -25,10 +25,10 @@ function mapChangePasswordError(
       return "Ce mot de passe est trop courant. Choisissez-en un autre.";
     case "RATE_LIMITED":
       return details?.retryAfterMs
-        ? `Trop de tentatives. Reessayez dans ${Math.ceil(details.retryAfterMs / 1000)} s.`
-        : "Trop de tentatives. Reessayez dans un instant.";
+        ? `Trop de tentatives. Réessayez dans ${Math.ceil(details.retryAfterMs / 1000)} s.`
+        : "Trop de tentatives. Réessayez dans un instant.";
     default:
-      return "Une erreur est survenue. Reessayez.";
+      return "Une erreur est survenue. Réessayez.";
   }
 }
 
@@ -76,9 +76,9 @@ export default function ChangePasswordForm() {
           setCurrentPassword("");
           setNewPassword("");
           setConfirmPassword("");
-          adminToastSuccess("Mot de passe mis a jour.");
+          adminToastSuccess("Mot de passe mis à jour.");
         } catch {
-          toast.error("Une erreur est survenue. Reessayez.");
+          toast.error("Une erreur est survenue. Réessayez.");
         } finally {
           setPending(false);
         }
@@ -136,7 +136,7 @@ export default function ChangePasswordForm() {
       </div>
 
       <button type="submit" className="admin-btn-primary" disabled={pending}>
-        {pending ? "Enregistrement..." : "Mettre a jour le mot de passe"}
+        {pending ? "Enregistrement..." : "Mettre à jour le mot de passe"}
       </button>
     </form>
   );

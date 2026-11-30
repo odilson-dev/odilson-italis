@@ -73,7 +73,7 @@ export default function AbilityForm({
         try {
           if (mode === "create") await createAbility(payload);
           else if (abilityId) await updateAbility({ id: abilityId, ...payload });
-          adminToastSuccess("Atout enregistre.");
+          adminToastSuccess("Atout enregistré.");
           router.push("/admin/skills");
           router.refresh();
         } catch (err) {
@@ -172,7 +172,7 @@ export default function AbilityForm({
             disabled={pending}
             className="!w-auto"
           />
-          <span>Publie sur le site</span>
+          <span>Publié sur le site</span>
         </label>
       </div>
 
@@ -198,7 +198,7 @@ export default function AbilityForm({
           {pending
             ? "Enregistrement..."
             : mode === "create"
-              ? "Creer l'atout"
+              ? "Créer l'atout"
               : "Enregistrer"}
         </button>
         <button

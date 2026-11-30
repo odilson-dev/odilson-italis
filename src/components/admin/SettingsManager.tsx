@@ -65,9 +65,9 @@ export default function SettingsManager() {
     <div className="admin-stack">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="admin-card-title">Parametres</h2>
+          <h2 className="admin-card-title">Paramètres</h2>
           <p className="admin-card-copy">
-            Identite du site, contact, images et reseaux sociaux.
+            Identité du site, contact, images et réseaux sociaux.
           </p>
         </div>
         {needsSeed ? (
@@ -81,17 +81,17 @@ export default function SettingsManager() {
                 const result = await seedFromLocales({});
                 adminToastSuccess(
                   result.skipped
-                    ? "Les parametres existent deja."
-                    : "Parametres importes.",
+                    ? "Les paramètres existent déjà."
+                    : "Paramètres importés.",
                 );
               } catch (err) {
-                adminToastError(err, "Echec de l'import.");
+                adminToastError(err, "Échec de l'import.");
               } finally {
                 setBusy(false);
               }
             }}
           >
-            Importer les parametres actuels
+            Importer les paramètres actuels
           </button>
         ) : null}
       </div>
@@ -117,18 +117,18 @@ export default function SettingsManager() {
               contactImageStorageId: form.contactImageStorageId ?? undefined,
               contactImageUrl: form.contactImageUrl ?? undefined,
             });
-            adminToastSuccess("Parametres enregistres.");
+            adminToastSuccess("Paramètres enregistrés.");
           } catch (err) {
-            adminToastError(err, "Echec de l'enregistrement.");
+            adminToastError(err, "Échec de l'enregistrement.");
           } finally {
             setBusy(false);
           }
         }}
       >
-        <h3 className="admin-card-title">Identite</h3>
+        <h3 className="admin-card-title">Identité</h3>
         <div className="grid gap-5 md:grid-cols-2">
           <div>
-            <label htmlFor="displayName">Nom affiche</label>
+            <label htmlFor="displayName">Nom affiché</label>
             <input
               id="displayName"
               value={form.displayName}
@@ -143,7 +143,7 @@ export default function SettingsManager() {
             />
           </div>
           <div>
-            <label htmlFor="legalName">Nom legal (copyright)</label>
+            <label htmlFor="legalName">Nom légal (copyright)</label>
             <input
               id="legalName"
               value={form.legalName}
@@ -157,7 +157,7 @@ export default function SettingsManager() {
         </div>
         <div className="grid gap-5 md:grid-cols-2">
           <div>
-            <label htmlFor="roleEn">Role (EN)</label>
+            <label htmlFor="roleEn">Rôle (EN)</label>
             <input
               id="roleEn"
               value={form.roleEn}
@@ -169,7 +169,7 @@ export default function SettingsManager() {
             />
           </div>
           <div>
-            <label htmlFor="roleFr">Role (FR)</label>
+            <label htmlFor="roleFr">Rôle (FR)</label>
             <input
               id="roleFr"
               value={form.roleFr}
@@ -260,13 +260,13 @@ export default function SettingsManager() {
         />
 
         <button type="submit" className="admin-btn-primary" disabled={busy}>
-          Enregistrer les parametres
+          Enregistrer les paramètres
         </button>
       </form>
 
       <section className="admin-card admin-stack">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="admin-card-title">Reseaux sociaux</h3>
+          <h3 className="admin-card-title">Réseaux sociaux</h3>
           <button
             type="button"
             className="admin-btn-ghost"
@@ -281,7 +281,7 @@ export default function SettingsManager() {
                   order: socials.length,
                   published: true,
                 });
-                adminToastSuccess("Lien social ajoute.");
+                adminToastSuccess("Lien social ajouté.");
               } catch (err) {
                 adminToastError(err, "Ajout impossible.");
               } finally {
@@ -304,9 +304,9 @@ export default function SettingsManager() {
               setBusy(true);
               try {
                 await updateSocial(payload);
-                adminToastSuccess("Lien social enregistre.");
+                adminToastSuccess("Lien social enregistré.");
               } catch (err) {
-                adminToastError(err, "Echec de l'enregistrement.");
+                adminToastError(err, "Échec de l'enregistrement.");
               } finally {
                 setBusy(false);
               }
@@ -316,7 +316,7 @@ export default function SettingsManager() {
               setBusy(true);
               try {
                 await removeSocial({ id: link._id });
-                adminToastSuccess("Lien social supprime.");
+                adminToastSuccess("Lien social supprimé.");
               } catch (err) {
                 adminToastError(err, "Suppression impossible.");
               } finally {
@@ -365,7 +365,7 @@ function SocialRow({
     <div className="admin-form rounded-xl border border-[var(--admin-border)] p-4 admin-stack">
       <div className="grid gap-5 md:grid-cols-2">
         <div>
-          <label htmlFor={`key-${link._id}`}>Cle icone</label>
+          <label htmlFor={`key-${link._id}`}>Clé icône</label>
           <input
             id={`key-${link._id}`}
             value={key}
@@ -413,7 +413,7 @@ function SocialRow({
             disabled={disabled}
             className="!w-auto"
           />
-          <span>Publie</span>
+          <span>Publié</span>
         </label>
       </div>
       <div className="flex flex-wrap gap-2">

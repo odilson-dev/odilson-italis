@@ -19,21 +19,21 @@ const navItems = [
   { href: "/admin", label: "Tableau de bord", icon: LayoutDashboard, exact: true },
   { href: "/admin/messages", label: "Messages", icon: Inbox },
   { href: "/admin/projects", label: "Projets", icon: FolderKanban },
-  { href: "/admin/experience", label: "Experience", icon: Briefcase },
+  { href: "/admin/experience", label: "Expérience", icon: Briefcase },
   {
     href: "/admin/testimonials",
-    label: "Temoignages",
+    label: "Témoignages",
     icon: MessageSquareQuote,
   },
-  { href: "/admin/about", label: "Hero / A propos / Stats", icon: UserRound },
+  { href: "/admin/about", label: "Hero / À propos / Stats", icon: UserRound },
   {
     href: "/admin/certifications",
     label: "Certifications",
     icon: Award,
   },
-  { href: "/admin/skills", label: "Competences", icon: Wrench },
+  { href: "/admin/skills", label: "Compétences", icon: Wrench },
   { href: "/admin/community", label: "Galerie", icon: Users },
-  { href: "/admin/settings", label: "Parametres", icon: Settings },
+  { href: "/admin/settings", label: "Paramètres", icon: Settings },
 ];
 
 export default function AdminSidebar() {

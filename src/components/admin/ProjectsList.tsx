@@ -26,7 +26,7 @@ export default function ProjectsList() {
         <div>
           <h2 className="admin-card-title">Projets</h2>
           <p className="admin-card-copy">
-            Gerer les projets affiches dans la section Work.
+            Gérer les projets affichés dans la section Work.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -41,11 +41,11 @@ export default function ProjectsList() {
                   const result = await seedFromLocales({});
                   adminToastSuccess(
                     result.skipped
-                      ? "Des projets existent deja."
-                      : `${result.inserted} projets importes.`,
+                      ? "Des projets existent déjà."
+                      : `${result.inserted} projets importés.`,
                   );
                 } catch (err) {
-                  adminToastError(err, "Echec de l'import.");
+                  adminToastError(err, "Échec de l'import.");
                 } finally {
                   setBusy(false);
                 }
@@ -64,7 +64,7 @@ export default function ProjectsList() {
         <div className="admin-card">
           <p className="admin-card-copy">
             Aucun projet pour le moment. Importez le contenu actuel du site ou
-            creez un projet.
+            créez un projet.
           </p>
         </div>
       ) : (
@@ -95,7 +95,7 @@ export default function ProjectsList() {
                           : "border border-[var(--admin-border)] text-[var(--admin-muted)]"
                       }`}
                     >
-                      {project.published ? "Publie" : "Brouillon"}
+                      {project.published ? "Publié" : "Brouillon"}
                     </span>
                     <span className="text-xs text-[var(--admin-muted)]">
                       ordre {project.order}
@@ -129,7 +129,7 @@ export default function ProjectsList() {
                         setBusy(true);
                         try {
                           await reorder({ orderedIds: next });
-                          adminToastSuccess("Ordre mis a jour.");
+                          adminToastSuccess("Ordre mis à jour.");
                         } catch (err) {
                           adminToastError(err, "Impossible de reordonner.");
                         } finally {
@@ -153,7 +153,7 @@ export default function ProjectsList() {
                         setBusy(true);
                         try {
                           await reorder({ orderedIds: next });
-                          adminToastSuccess("Ordre mis a jour.");
+                          adminToastSuccess("Ordre mis à jour.");
                         } catch (err) {
                           adminToastError(err, "Impossible de reordonner.");
                         } finally {

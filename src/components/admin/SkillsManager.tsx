@@ -29,9 +29,9 @@ export default function SkillsManager() {
     <div className="admin-stack">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="admin-card-title">Competences</h2>
+          <h2 className="admin-card-title">Compétences</h2>
           <p className="admin-card-copy">
-            Gerer la grille de competences et les atouts (Feature cards).
+            Gérer la grille de compétences et les atouts (Feature cards).
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -46,11 +46,11 @@ export default function SkillsManager() {
                   const result = await seedFromLocales({});
                   adminToastSuccess(
                     result.skipped
-                      ? "Les competences existent deja."
-                      : `${result.skills} competences et ${result.abilities} atouts importes.`,
+                      ? "Les compétences existent déjà."
+                      : `${result.skills} compétences et ${result.abilities} atouts importés.`,
                   );
                 } catch (err) {
-                  adminToastError(err, "Echec de l'import.");
+                  adminToastError(err, "Échec de l'import.");
                 } finally {
                   setBusy(false);
                 }
@@ -64,14 +64,14 @@ export default function SkillsManager() {
 
       <section className="admin-stack">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="admin-card-title">Grille de competences</h3>
+          <h3 className="admin-card-title">Grille de compétences</h3>
           <Link href="/admin/skills/new" className="admin-btn-primary">
-            Nouvelle competence
+            Nouvelle compétence
           </Link>
         </div>
         {skills.length === 0 ? (
           <div className="admin-card">
-            <p className="admin-card-copy">Aucune competence pour le moment.</p>
+            <p className="admin-card-copy">Aucune compétence pour le moment.</p>
           </div>
         ) : (
           skills.map((item, index) => (
@@ -99,7 +99,7 @@ export default function SkillsManager() {
                           : "border border-[var(--admin-border)] text-[var(--admin-muted)]"
                       }`}
                     >
-                      {item.published ? "Publie" : "Brouillon"}
+                      {item.published ? "Publié" : "Brouillon"}
                     </span>
                     {item.level !== undefined ? (
                       <span className="text-xs text-[var(--admin-muted)]">
@@ -128,7 +128,7 @@ export default function SkillsManager() {
                         setBusy(true);
                         try {
                           await reorderSkills({ orderedIds: next });
-                          adminToastSuccess("Ordre mis a jour.");
+                          adminToastSuccess("Ordre mis à jour.");
                         } catch (err) {
                           adminToastError(err, "Impossible de reordonner.");
                         } finally {
@@ -152,7 +152,7 @@ export default function SkillsManager() {
                         setBusy(true);
                         try {
                           await reorderSkills({ orderedIds: next });
-                          adminToastSuccess("Ordre mis a jour.");
+                          adminToastSuccess("Ordre mis à jour.");
                         } catch (err) {
                           adminToastError(err, "Impossible de reordonner.");
                         } finally {
@@ -234,7 +234,7 @@ export default function SkillsManager() {
                           : "border border-[var(--admin-border)] text-[var(--admin-muted)]"
                       }`}
                     >
-                      {item.published ? "Publie" : "Brouillon"}
+                      {item.published ? "Publié" : "Brouillon"}
                     </span>
                   </div>
                   <p className="mt-1 text-sm text-[var(--admin-muted)]">
@@ -261,7 +261,7 @@ export default function SkillsManager() {
                         setBusy(true);
                         try {
                           await reorderAbilities({ orderedIds: next });
-                          adminToastSuccess("Ordre mis a jour.");
+                          adminToastSuccess("Ordre mis à jour.");
                         } catch (err) {
                           adminToastError(err, "Impossible de reordonner.");
                         } finally {
@@ -285,7 +285,7 @@ export default function SkillsManager() {
                         setBusy(true);
                         try {
                           await reorderAbilities({ orderedIds: next });
-                          adminToastSuccess("Ordre mis a jour.");
+                          adminToastSuccess("Ordre mis à jour.");
                         } catch (err) {
                           adminToastError(err, "Impossible de reordonner.");
                         } finally {

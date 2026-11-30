@@ -62,7 +62,7 @@ export default function CommunityPhotoForm({
         try {
           if (mode === "create") await createPhoto(payload);
           else if (photoId) await updatePhoto({ id: photoId, ...payload });
-          adminToastSuccess("Photo enregistree.");
+          adminToastSuccess("Photo enregistrée.");
           router.push("/admin/community");
           router.refresh();
         } catch (err) {
@@ -151,7 +151,7 @@ export default function CommunityPhotoForm({
             disabled={pending}
             className="!w-auto"
           />
-          <span>Publiee sur le site</span>
+          <span>Publiée sur le site</span>
         </label>
       </div>
 

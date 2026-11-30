@@ -102,7 +102,7 @@ export default function ProjectForm({
           } else if (projectId) {
             await updateProject({ id: projectId, ...payload });
           }
-          adminToastSuccess("Projet enregistre.");
+          adminToastSuccess("Projet enregistré.");
           router.push("/admin/projects");
           router.refresh();
         } catch (err) {
@@ -286,7 +286,7 @@ export default function ProjectForm({
             disabled={pending}
             className="!w-auto"
           />
-          <span>Publie sur le site</span>
+          <span>Publié sur le site</span>
         </label>
       </div>
 
@@ -312,7 +312,7 @@ export default function ProjectForm({
           {pending
             ? "Enregistrement..."
             : mode === "create"
-              ? "Creer le projet"
+              ? "Créer le projet"
               : "Enregistrer"}
         </button>
         <button

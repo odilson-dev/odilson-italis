@@ -24,9 +24,9 @@ export default function ExperiencesList() {
     <div className="admin-stack">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="admin-card-title">Experience</h2>
+          <h2 className="admin-card-title">Expérience</h2>
           <p className="admin-card-copy">
-            Gerer le parcours professionnel affiche sur le site.
+            Gérer le parcours professionnel affiché sur le site.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -41,21 +41,21 @@ export default function ExperiencesList() {
                   const result = await seedFromLocales({});
                   adminToastSuccess(
                     result.skipped
-                      ? "Des experiences existent deja."
-                      : `${result.inserted} experiences importees.`,
+                      ? "Des expériences existent déjà."
+                      : `${result.inserted} expériences importées.`,
                   );
                 } catch (err) {
-                  adminToastError(err, "Echec de l'import.");
+                  adminToastError(err, "Échec de l'import.");
                 } finally {
                   setBusy(false);
                 }
               }}
             >
-              Importer les experiences actuelles
+              Importer les expériences actuelles
             </button>
           ) : null}
           <Link href="/admin/experience/new" className="admin-btn-primary">
-            Nouvelle experience
+            Nouvelle expérience
           </Link>
         </div>
       </div>
@@ -63,8 +63,8 @@ export default function ExperiencesList() {
       {experiences.length === 0 ? (
         <div className="admin-card">
           <p className="admin-card-copy">
-            Aucune experience pour le moment. Importez le contenu actuel ou
-            creez une entree.
+            Aucune expérience pour le moment. Importez le contenu actuel ou
+            créez une entrée.
           </p>
         </div>
       ) : (
@@ -97,7 +97,7 @@ export default function ExperiencesList() {
                           : "border border-[var(--admin-border)] text-[var(--admin-muted)]"
                       }`}
                     >
-                      {item.published ? "Publie" : "Brouillon"}
+                      {item.published ? "Publié" : "Brouillon"}
                     </span>
                     <span className="text-xs text-[var(--admin-muted)]">
                       ordre {item.order}
@@ -131,7 +131,7 @@ export default function ExperiencesList() {
                         setBusy(true);
                         try {
                           await reorder({ orderedIds: next });
-                          adminToastSuccess("Ordre mis a jour.");
+                          adminToastSuccess("Ordre mis à jour.");
                         } catch (err) {
                           adminToastError(err, "Impossible de reordonner.");
                         } finally {
@@ -155,7 +155,7 @@ export default function ExperiencesList() {
                         setBusy(true);
                         try {
                           await reorder({ orderedIds: next });
-                          adminToastSuccess("Ordre mis a jour.");
+                          adminToastSuccess("Ordre mis à jour.");
                         } catch (err) {
                           adminToastError(err, "Impossible de reordonner.");
                         } finally {

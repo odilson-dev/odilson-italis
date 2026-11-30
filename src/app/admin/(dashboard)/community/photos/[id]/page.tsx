@@ -40,7 +40,7 @@ export default function EditCommunityPhotoPage({
           href="/admin/community"
           className="text-sm font-medium text-[var(--admin-muted)] underline-offset-2 hover:underline"
         >
-          Retour a la communaute
+          Retour à la communauté
         </Link>
         <h2 className="mt-2 admin-card-title">Modifier la photo</h2>
       </div>

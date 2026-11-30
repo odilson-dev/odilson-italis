@@ -14,15 +14,15 @@ function mapCompleteError(error: string): string {
     case "NOT_LOGGED_IN":
       return "Reconnectez-vous, puis rouvrez le lien de confirmation.";
     case "INVALID_CHALLENGE":
-      return "Ce lien a expire ou a deja ete utilise.";
+      return "Ce lien a expiré ou a déjà été utilisé.";
     case "INCORRECT_CODE":
-      return "Ce n'est pas le lien le plus recent.";
+      return "Ce n'est pas le lien le plus récent.";
     case "EMAIL_TAKEN":
-      return "Cet email est deja utilise.";
+      return "Cet email est déjà utilisé.";
     case "WRONG_USER":
-      return "Ce lien appartient a un autre compte.";
+      return "Ce lien appartient à un autre compte.";
     default:
-      return "Une erreur est survenue. Reessayez.";
+      return "Une erreur est survenue. Réessayez.";
   }
 }
 
@@ -40,11 +40,11 @@ export default function ConfirmRecoveryEmailForm({
     return (
       <div className="admin-stack gap-4">
         <p className="text-sm text-[var(--admin-muted)]">
-          Email de recuperation lie:{" "}
+          Email de récupération lié:{" "}
           <strong className="text-[var(--admin-fg)]">{doneEmail}</strong>
         </p>
         <Link href="/admin/settings" className="admin-btn-primary text-center">
-          Retour aux parametres
+          Retour aux paramètres
         </Link>
       </div>
     );
@@ -53,7 +53,7 @@ export default function ConfirmRecoveryEmailForm({
   return (
     <div className="admin-stack gap-4">
       <p className="text-sm text-[var(--admin-muted)]">
-        Confirmez le lien recu par email pour activer la recuperation de mot de
+        Confirmez le lien reçu par email pour activer la récupération de mot de
         passe.
       </p>
       <button
@@ -65,7 +65,7 @@ export default function ConfirmRecoveryEmailForm({
           const browserSecret = sessionStorage.getItem(LINK_SECRET_KEY);
           if (!browserSecret) {
             toast.error(
-              "Secret manquant. Relancez la liaison depuis Parametres dans ce navigateur.",
+              "Secret manquant. Relancez la liaison depuis Paramètres dans ce navigateur.",
             );
             setPending(false);
             return;
@@ -78,16 +78,16 @@ export default function ConfirmRecoveryEmailForm({
             }
             sessionStorage.removeItem(LINK_SECRET_KEY);
             setDoneEmail(result.email);
-            adminToastSuccess("Email de recuperation lie.");
+            adminToastSuccess("Email de récupération lié.");
             router.refresh();
           } catch {
-            toast.error("Une erreur est survenue. Reessayez.");
+            toast.error("Une erreur est survenue. Réessayez.");
           } finally {
             setPending(false);
           }
         }}
       >
-        {pending ? "Confirmation..." : "Confirmer l'email de recuperation"}
+        {pending ? "Confirmation..." : "Confirmer l'email de récupération"}
       </button>
     </div>
   );

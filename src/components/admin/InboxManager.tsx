@@ -51,7 +51,7 @@ export default function InboxManager() {
         read ? "Message marque comme lu." : "Message marque comme non lu.",
       );
     } catch (err) {
-      adminToastError(err, "Impossible de mettre a jour le message.");
+      adminToastError(err, "Impossible de mettre à jour le message.");
     } finally {
       setBusy(false);
     }
@@ -67,7 +67,7 @@ export default function InboxManager() {
         <div>
           <h1 className="admin-page-title">Messages</h1>
           <p className="admin-muted">
-            Formulaire de contact et emails recus sur hello@odilsonitalis.com
+            Formulaire de contact et emails reçus sur hello@odilsonitalis.com
           </p>
         </div>
         <div className="admin-inline-actions">

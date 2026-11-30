@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import EditorialManager from "@/components/admin/EditorialManager";
 
 export const metadata: Metadata = {
-  title: "Hero / A propos / Stats | Admin",
+  title: "Hero / À propos / Stats | Admin",
   robots: { index: false, follow: false },
 };
 

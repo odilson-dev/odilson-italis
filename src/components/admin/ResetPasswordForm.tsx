@@ -22,7 +22,7 @@ function mapPasswordError(
     case "PASSWORD_TOO_COMMON":
       return "Ce mot de passe est trop courant. Choisissez-en un autre.";
     default:
-      return "Une erreur est survenue. Reessayez.";
+      return "Une erreur est survenue. Réessayez.";
   }
 }
 
@@ -33,7 +33,7 @@ export default function ResetPasswordForm({ emailCode }: { emailCode: string }) 
 
   useEffect(() => {
     if (state.status === "complete") {
-      adminToastSuccess("Mot de passe mis a jour.");
+      adminToastSuccess("Mot de passe mis à jour.");
       router.replace("/admin");
       router.refresh();
     }
@@ -42,7 +42,7 @@ export default function ResetPasswordForm({ emailCode }: { emailCode: string }) 
   if (state.status === "loading") {
     return (
       <p className="text-sm text-[var(--admin-muted)]">
-        Verification du lien...
+        Vérification du lien...
       </p>
     );
   }
@@ -50,26 +50,26 @@ export default function ResetPasswordForm({ emailCode }: { emailCode: string }) 
   if (state.status === "complete") {
     return (
       <p className="text-sm text-[var(--admin-muted)]">
-        Mot de passe mis a jour. Redirection...
+        Mot de passe mis à jour. Redirection...
       </p>
     );
   }
 
   if (state.status === "error") {
     let message =
-      "Ce lien ne peut pas etre utilise. Demandez-en un nouveau.";
+      "Ce lien ne peut pas être utilisé. Demandez-en un nouveau.";
     switch (state.userError.error) {
       case "MISSING_SECRET":
         message =
-          "Ouvrez ce lien dans le navigateur ou vous avez demande la reinitialisation, ou demandez un nouveau lien.";
+          "Ouvrez ce lien dans le navigateur où vous avez demandé la réinitialisation, ou demandez un nouveau lien.";
         break;
       case "INVALID_CHALLENGE":
         message =
-          "Ce lien a expire ou a deja ete utilise (validite 10 minutes).";
+          "Ce lien a expiré ou a déjà été utilisé (validité 10 minutes).";
         break;
       case "INCORRECT_CODE":
         message =
-          "Ce n'est pas le lien le plus recent. Ouvrez le dernier email recu.";
+          "Ce n'est pas le lien le plus récent. Ouvrez le dernier email reçu.";
         break;
       default:
         break;

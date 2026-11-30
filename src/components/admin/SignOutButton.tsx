@@ -19,17 +19,17 @@ export default function SignOutButton() {
         setPending(true);
         try {
           await signOut();
-          adminToastSuccess("Deconnexion reussie.");
+          adminToastSuccess("Déconnexion réussie.");
           router.replace("/admin/login");
           router.refresh();
         } catch (err) {
-          adminToastError(err, "Echec de la deconnexion.");
+          adminToastError(err, "Échec de la déconnexion.");
         } finally {
           setPending(false);
         }
       }}
     >
-      {pending ? "Deconnexion..." : "Se deconnecter"}
+      {pending ? "Déconnexion..." : "Se déconnecter"}
     </button>
   );
 }

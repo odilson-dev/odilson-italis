@@ -16,7 +16,7 @@ function mapAuthError(error: string): string {
     case "USER_NOT_FOUND":
       return "Identifiant ou mot de passe incorrect.";
     case "USERNAME_TAKEN":
-      return "Ce nom d'utilisateur est deja pris.";
+      return "Ce nom d'utilisateur est déjà pris.";
     case "USERNAME_TOO_SHORT":
       return "Nom d'utilisateur trop court.";
     case "USERNAME_TOO_LONG":
@@ -24,7 +24,7 @@ function mapAuthError(error: string): string {
     case "USERNAME_HAS_SURROUNDING_WHITESPACE":
       return "Le nom d'utilisateur ne doit pas commencer ou finir par un espace.";
     case "USERNAME_HAS_INVALID_CHARACTERS":
-      return "Le nom d'utilisateur contient des caracteres non autorises.";
+      return "Le nom d'utilisateur contient des caractères non autorisés.";
     case "PASSWORD_TOO_SHORT":
       return "Mot de passe trop court.";
     case "PASSWORD_TOO_LONG":
@@ -34,9 +34,9 @@ function mapAuthError(error: string): string {
     case "PASSWORD_TOO_COMMON":
       return "Ce mot de passe est trop courant. Choisissez-en un autre.";
     case "RATE_LIMITED":
-      return "Trop de tentatives. Reessayez dans un instant.";
+      return "Trop de tentatives. Réessayez dans un instant.";
     default:
-      return "Une erreur est survenue. Reessayez.";
+      return "Une erreur est survenue. Réessayez.";
   }
 }
 
@@ -74,7 +74,7 @@ export default function LoginForm() {
 
         if (result.status === "complete") {
           adminToastSuccess(
-            isSignUp ? "Compte cree." : "Connexion reussie.",
+            isSignUp ? "Compte créé." : "Connexion réussie.",
           );
           router.replace("/admin");
           router.refresh();
@@ -126,7 +126,7 @@ export default function LoginForm() {
             ? "Creation..."
             : "Connexion..."
           : isSignUp
-            ? "Creer le compte admin"
+            ? "Créer le compte admin"
             : "Se connecter"}
       </button>
 
@@ -135,7 +135,7 @@ export default function LoginForm() {
           href="/admin/forgot-password"
           className="text-center text-sm text-[var(--admin-muted)] underline-offset-4 hover:underline"
         >
-          Mot de passe oublie ?
+          Mot de passe oublié ?
         </Link>
       ) : null}
 
@@ -149,8 +149,8 @@ export default function LoginForm() {
           }}
         >
           {signupPreferred
-            ? "Deja un compte ? Se connecter"
-            : "Creer le compte administrateur"}
+            ? "Déjà un compte ? Se connecter"
+            : "Créer le compte administrateur"}
         </button>
       ) : null}
     </form>

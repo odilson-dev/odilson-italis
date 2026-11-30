@@ -13,13 +13,13 @@ function mapRecoveryError(error: string, retryAfterMs?: number): string {
     case "INVALID_EMAIL":
       return "Cette adresse email n'est pas valide.";
     case "EMAIL_NOT_FOUND":
-      return "Aucun compte n'est lie a cet email. Connectez-vous d'abord pour lier l'email de recuperation dans les parametres.";
+      return "Aucun compte n'est lié à cet email. Connectez-vous d'abord pour lier l'email de récupération dans les paramètres.";
     case "RATE_LIMITED":
       return retryAfterMs
-        ? `Trop de tentatives. Reessayez dans ${Math.ceil(retryAfterMs / 1000)} s.`
-        : "Trop de tentatives. Reessayez dans un instant.";
+        ? `Trop de tentatives. Réessayez dans ${Math.ceil(retryAfterMs / 1000)} s.`
+        : "Trop de tentatives. Réessayez dans un instant.";
     default:
-      return "Une erreur est survenue. Reessayez.";
+      return "Une erreur est survenue. Réessayez.";
   }
 }
 
@@ -32,16 +32,16 @@ export default function ForgotPasswordForm() {
     return (
       <div className="admin-stack gap-4">
         <p className="text-sm text-[var(--admin-muted)]">
-          Un lien de reinitialisation a ete envoye a{" "}
+          Un lien de réinitialisation a été envoyé à{" "}
           <strong className="text-[var(--admin-fg)]">{sentTo}</strong>. Il expire
           dans 10 minutes.
         </p>
         <p className="text-sm text-[var(--admin-muted)]">
           Ouvrez le lien dans <strong className="text-[var(--admin-fg)]">ce
-          navigateur</strong> (celui ou vous avez fait la demande).
+          navigateur</strong> (celui où vous avez fait la demande).
         </p>
         <Link href="/admin/login" className="admin-btn-ghost text-center">
-          Retour a la connexion
+          Retour à la connexion
         </Link>
       </div>
     );
@@ -54,7 +54,7 @@ export default function ForgotPasswordForm() {
         event.preventDefault();
         const result = await startPasswordRecovery({ email: email.trim() });
         if (result.success) {
-          adminToastSuccess("Lien de reinitialisation envoye.");
+          adminToastSuccess("Lien de réinitialisation envoyé.");
           setSentTo(result.sentTo);
           return;
         }
@@ -69,7 +69,7 @@ export default function ForgotPasswordForm() {
       }}
     >
       <div>
-        <label htmlFor="recovery-email">Email de recuperation</label>
+        <label htmlFor="recovery-email">Email de récupération</label>
         <input
           id="recovery-email"
           name="email"
@@ -87,7 +87,7 @@ export default function ForgotPasswordForm() {
       </button>
 
       <Link href="/admin/login" className="admin-btn-ghost text-center">
-        Retour a la connexion
+        Retour à la connexion
       </Link>
     </form>
   );

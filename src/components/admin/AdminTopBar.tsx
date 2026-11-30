@@ -6,7 +6,7 @@ export default function AdminTopBar() {
   return (
     <header className="admin-topbar">
       <div>
-        <p className="admin-topbar-kicker">Espace prive</p>
+        <p className="admin-topbar-kicker">Espace privé</p>
         <h1 className="admin-topbar-title">Gestion du portfolio</h1>
       </div>
       <div className="admin-topbar-actions">

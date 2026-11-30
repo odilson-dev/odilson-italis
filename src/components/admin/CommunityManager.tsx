@@ -73,7 +73,7 @@ export default function CommunityManager() {
         <div>
           <h2 className="admin-card-title">Galerie</h2>
           <p className="admin-card-copy">
-            Gerer les photos de la galerie et le compte GitHub affiche.
+            Gérer les photos de la galerie et le compte GitHub affiché.
           </p>
         </div>
         {needsSeed ? (
@@ -87,11 +87,11 @@ export default function CommunityManager() {
                 const result = await seedFromLocales({});
                 adminToastSuccess(
                   result.skipped
-                    ? "Le contenu communaute existe deja."
-                    : "Contenu communaute importe.",
+                    ? "Le contenu communauté existe déjà."
+                    : "Contenu communauté importé.",
                 );
               } catch (err) {
-                adminToastError(err, "Echec de l'import.");
+                adminToastError(err, "Échec de l'import.");
               } finally {
                 setBusy(false);
               }
@@ -142,9 +142,9 @@ export default function CommunityManager() {
               githubUrl: form.githubUrl.trim(),
               published: form.published,
             });
-            adminToastSuccess("Highlight enregistre.");
+            adminToastSuccess("Highlight enregistré.");
           } catch (err) {
-            adminToastError(err, "Echec de l'enregistrement.");
+            adminToastError(err, "Échec de l'enregistrement.");
           } finally {
             setBusy(false);
           }
@@ -311,7 +311,7 @@ export default function CommunityManager() {
         </div>
         <div className="grid gap-5 md:grid-cols-2">
           <div>
-            <label htmlFor="descEn">Description (EN, paragraphes separes)</label>
+            <label htmlFor="descEn">Description (EN, paragraphes séparés)</label>
             <textarea
               id="descEn"
               rows={8}
@@ -327,7 +327,7 @@ export default function CommunityManager() {
             />
           </div>
           <div>
-            <label htmlFor="descFr">Description (FR, paragraphes separes)</label>
+            <label htmlFor="descFr">Description (FR, paragraphes séparés)</label>
             <textarea
               id="descFr"
               rows={8}
@@ -383,7 +383,7 @@ export default function CommunityManager() {
             disabled={busy}
             className="!w-auto"
           />
-          <span>Publie sur le site</span>
+          <span>Publié sur le site</span>
         </label>
         <button type="submit" className="admin-btn-primary" disabled={busy}>
           Enregistrer le highlight
@@ -435,7 +435,7 @@ export default function CommunityManager() {
                           : "border border-[var(--admin-border)] text-[var(--admin-muted)]"
                       }`}
                     >
-                      {photo.published ? "Publie" : "Brouillon"}
+                      {photo.published ? "Publié" : "Brouillon"}
                     </span>
                   </div>
                   <div className="mt-3 flex flex-wrap gap-2">
@@ -459,7 +459,7 @@ export default function CommunityManager() {
                         setBusy(true);
                         try {
                           await reorderPhotos({ orderedIds: next });
-                          adminToastSuccess("Ordre mis a jour.");
+                          adminToastSuccess("Ordre mis à jour.");
                         } catch (err) {
                           adminToastError(err, "Impossible de reordonner.");
                         } finally {
@@ -483,7 +483,7 @@ export default function CommunityManager() {
                         setBusy(true);
                         try {
                           await reorderPhotos({ orderedIds: next });
-                          adminToastSuccess("Ordre mis a jour.");
+                          adminToastSuccess("Ordre mis à jour.");
                         } catch (err) {
                           adminToastError(err, "Impossible de reordonner.");
                         } finally {

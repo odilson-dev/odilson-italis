@@ -84,7 +84,7 @@ export default function CertificationForm({
           } else if (certificationId) {
             await updateCertification({ id: certificationId, ...payload });
           }
-          adminToastSuccess("Certification enregistree.");
+          adminToastSuccess("Certification enregistrée.");
           router.push("/admin/certifications");
           router.refresh();
         } catch (err) {
@@ -208,7 +208,7 @@ export default function CertificationForm({
             disabled={pending}
             className="!w-auto"
           />
-          <span>Publie sur le site</span>
+          <span>Publié sur le site</span>
         </label>
       </div>
 
@@ -234,7 +234,7 @@ export default function CertificationForm({
           {pending
             ? "Enregistrement..."
             : mode === "create"
-              ? "Creer la certification"
+              ? "Créer la certification"
               : "Enregistrer"}
         </button>
         <button

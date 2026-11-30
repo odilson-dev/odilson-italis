@@ -24,7 +24,7 @@ export default async function ResetPasswordPage({
         <ResetPasswordForm emailCode={emailCode} />
       ) : (
         <p className="text-sm text-[var(--admin-muted)]">
-          Ce lien est incomplet. Utilisez le lien recu par email.
+          Ce lien est incomplet. Utilisez le lien reçu par email.
         </p>
       )}
     </AdminAuthCard>

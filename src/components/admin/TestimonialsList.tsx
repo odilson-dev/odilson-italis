@@ -24,9 +24,9 @@ export default function TestimonialsList() {
     <div className="admin-stack">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="admin-card-title">Temoignages</h2>
+          <h2 className="admin-card-title">Témoignages</h2>
           <p className="admin-card-copy">
-            Gerer les avis affiches dans le carrousel du site.
+            Gérer les avis affichés dans le carrousel du site.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -41,21 +41,21 @@ export default function TestimonialsList() {
                   const result = await seedFromLocales({});
                   adminToastSuccess(
                     result.skipped
-                      ? "Des temoignages existent deja."
-                      : `${result.inserted} temoignages importes.`,
+                      ? "Des témoignages existent déjà."
+                      : `${result.inserted} témoignages importés.`,
                   );
                 } catch (err) {
-                  adminToastError(err, "Echec de l'import.");
+                  adminToastError(err, "Échec de l'import.");
                 } finally {
                   setBusy(false);
                 }
               }}
             >
-              Importer les temoignages actuels
+              Importer les témoignages actuels
             </button>
           ) : null}
           <Link href="/admin/testimonials/new" className="admin-btn-primary">
-            Nouveau temoignage
+            Nouveau témoignage
           </Link>
         </div>
       </div>
@@ -63,8 +63,8 @@ export default function TestimonialsList() {
       {testimonials.length === 0 ? (
         <div className="admin-card">
           <p className="admin-card-copy">
-            Aucun temoignage pour le moment. Importez le contenu actuel ou
-            creez une entree.
+            Aucun témoignage pour le moment. Importez le contenu actuel ou
+            créez une entrée.
           </p>
         </div>
       ) : (
@@ -95,7 +95,7 @@ export default function TestimonialsList() {
                           : "border border-[var(--admin-border)] text-[var(--admin-muted)]"
                       }`}
                     >
-                      {item.published ? "Publie" : "Brouillon"}
+                      {item.published ? "Publié" : "Brouillon"}
                     </span>
                     <span className="text-xs text-[var(--admin-muted)]">
                       ordre {item.order}
@@ -129,7 +129,7 @@ export default function TestimonialsList() {
                         setBusy(true);
                         try {
                           await reorder({ orderedIds: next });
-                          adminToastSuccess("Ordre mis a jour.");
+                          adminToastSuccess("Ordre mis à jour.");
                         } catch (err) {
                           adminToastError(err, "Impossible de reordonner.");
                         } finally {
@@ -153,7 +153,7 @@ export default function TestimonialsList() {
                         setBusy(true);
                         try {
                           await reorder({ orderedIds: next });
-                          adminToastSuccess("Ordre mis a jour.");
+                          adminToastSuccess("Ordre mis à jour.");
                         } catch (err) {
                           adminToastError(err, "Impossible de reordonner.");
                         } finally {

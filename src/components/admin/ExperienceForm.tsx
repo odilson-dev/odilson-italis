@@ -103,11 +103,11 @@ export default function ExperienceForm({
           } else if (experienceId) {
             await updateExperience({ id: experienceId, ...payload });
           }
-          adminToastSuccess("Experience enregistree.");
+          adminToastSuccess("Expérience enregistrée.");
           router.push("/admin/experience");
           router.refresh();
         } catch (err) {
-          adminToastError(err, "Impossible d'enregistrer l'experience.");
+          adminToastError(err, "Impossible d'enregistrer l'expérience.");
         } finally {
           setPending(false);
         }
@@ -274,7 +274,7 @@ export default function ExperienceForm({
             disabled={pending}
             className="!w-auto"
           />
-          <span>Publie sur le site</span>
+          <span>Publié sur le site</span>
         </label>
       </div>
 
@@ -315,7 +315,7 @@ export default function ExperienceForm({
           {pending
             ? "Enregistrement..."
             : mode === "create"
-              ? "Creer l'experience"
+              ? "Créer l'expérience"
               : "Enregistrer"}
         </button>
         <button

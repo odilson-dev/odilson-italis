@@ -70,18 +70,18 @@ export default function SkillForm({
         try {
           if (mode === "create") await createSkill(payload);
           else if (skillId) await updateSkill({ id: skillId, ...payload });
-          adminToastSuccess("Competence enregistree.");
+          adminToastSuccess("Compétence enregistrée.");
           router.push("/admin/skills");
           router.refresh();
         } catch (err) {
-          adminToastError(err, "Impossible d'enregistrer la competence.");
+          adminToastError(err, "Impossible d'enregistrer la compétence.");
         } finally {
           setPending(false);
         }
       }}
     >
       <div className="admin-card admin-stack">
-        <h2 className="admin-card-title">Competence</h2>
+        <h2 className="admin-card-title">Compétence</h2>
         <div className="grid gap-5 md:grid-cols-2">
           <div>
             <label htmlFor="nameEn">Nom (EN)</label>
@@ -155,7 +155,7 @@ export default function SkillForm({
             disabled={pending}
             className="!w-auto"
           />
-          <span>Publie sur le site</span>
+          <span>Publié sur le site</span>
         </label>
       </div>
 
@@ -181,7 +181,7 @@ export default function SkillForm({
           {pending
             ? "Enregistrement..."
             : mode === "create"
-              ? "Creer la competence"
+              ? "Créer la compétence"
               : "Enregistrer"}
         </button>
         <button

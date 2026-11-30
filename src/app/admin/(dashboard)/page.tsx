@@ -13,39 +13,39 @@ const modules = [
     href: "/admin/projects",
   },
   {
-    title: "Experience",
-    description: "Gerer le parcours professionnel et les responsabilites.",
+    title: "Expérience",
+    description: "Gérer le parcours professionnel et les responsabilités.",
     href: "/admin/experience",
   },
   {
-    title: "Temoignages",
-    description: "Mettre a jour les avis clients affiches sur le site.",
+    title: "Témoignages",
+    description: "Mettre à jour les avis clients affichés sur le site.",
     href: "/admin/testimonials",
   },
   {
-    title: "Hero / A propos / Stats",
+    title: "Hero / À propos / Stats",
     description:
-      "Hero, section A propos, et statistiques affichees juste apres.",
+      "Hero, section À propos, et statistiques affichées juste après.",
     href: "/admin/about",
   },
   {
     title: "Certifications",
-    description: "Gerer les certifications et leurs images.",
+    description: "Gérer les certifications et leurs images.",
     href: "/admin/certifications",
   },
   {
-    title: "Competences",
-    description: "Grille de competences et atouts (feature cards).",
+    title: "Compétences",
+    description: "Grille de compétences et atouts (feature cards).",
     href: "/admin/skills",
   },
   {
     title: "Galerie",
-    description: "Photos de la galerie et activite GitHub.",
+    description: "Photos de la galerie et activité GitHub.",
     href: "/admin/community",
   },
   {
-    title: "Parametres",
-    description: "Identite, contact, images et reseaux sociaux.",
+    title: "Paramètres",
+    description: "Identité, contact, images et réseaux sociaux.",
     href: "/admin/settings",
   },
 ];
@@ -61,7 +61,7 @@ export default function AdminDashboardPage() {
         </p>
         <div className="admin-card-actions flex flex-wrap gap-2">
           <Link href="/admin/settings" className="admin-btn-primary">
-            Parametres
+            Paramètres
           </Link>
           <Link href="/admin/projects" className="admin-btn-ghost">
             Projets

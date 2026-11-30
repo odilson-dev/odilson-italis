@@ -82,11 +82,11 @@ export default function TestimonialForm({
           } else if (testimonialId) {
             await updateTestimonial({ id: testimonialId, ...payload });
           }
-          adminToastSuccess("Temoignage enregistre.");
+          adminToastSuccess("Témoignage enregistré.");
           router.push("/admin/testimonials");
           router.refresh();
         } catch (err) {
-          adminToastError(err, "Impossible d'enregistrer le temoignage.");
+          adminToastError(err, "Impossible d'enregistrer le témoignage.");
         } finally {
           setPending(false);
         }
@@ -126,7 +126,7 @@ export default function TestimonialForm({
 
         <div className="grid gap-5 md:grid-cols-2">
           <div>
-            <label htmlFor="roleEn">Role (EN)</label>
+            <label htmlFor="roleEn">Rôle (EN)</label>
             <input
               id="roleEn"
               value={values.roleEn}
@@ -136,7 +136,7 @@ export default function TestimonialForm({
             />
           </div>
           <div>
-            <label htmlFor="roleFr">Role (FR)</label>
+            <label htmlFor="roleFr">Rôle (FR)</label>
             <input
               id="roleFr"
               value={values.roleFr}
@@ -149,7 +149,7 @@ export default function TestimonialForm({
 
         <div className="grid gap-5 md:grid-cols-2">
           <div>
-            <label htmlFor="reviewEn">Temoignage (EN)</label>
+            <label htmlFor="reviewEn">Témoignage (EN)</label>
             <textarea
               id="reviewEn"
               rows={6}
@@ -160,7 +160,7 @@ export default function TestimonialForm({
             />
           </div>
           <div>
-            <label htmlFor="reviewFr">Temoignage (FR)</label>
+            <label htmlFor="reviewFr">Témoignage (FR)</label>
             <textarea
               id="reviewFr"
               rows={6}
@@ -196,7 +196,7 @@ export default function TestimonialForm({
             disabled={pending}
             className="!w-auto"
           />
-          <span>Publie sur le site</span>
+          <span>Publié sur le site</span>
         </label>
       </div>
 
@@ -222,7 +222,7 @@ export default function TestimonialForm({
           {pending
             ? "Enregistrement..."
             : mode === "create"
-              ? "Creer le temoignage"
+              ? "Créer le témoignage"
               : "Enregistrer"}
         </button>
         <button

@@ -68,7 +68,7 @@ export default function ImageUploadField({
           disabled={disabled || uploading}
           onClick={() => inputRef.current?.click()}
         >
-          {uploading ? "Televersement..." : "Choisir une image"}
+          {uploading ? "Téléversement..." : "Choisir une image"}
         </button>
         {storageId || previewUrl ? (
           <button
@@ -111,9 +111,9 @@ export default function ImageUploadField({
               previewUrl: localPreview,
               clearStaticUrl: true,
             });
-            adminToastSuccess("Image televersee.");
+            adminToastSuccess("Image téléversée.");
           } catch (err) {
-            adminToastError(err, "Impossible de televerser l'image.");
+            adminToastError(err, "Impossible de téléverser l'image.");
           } finally {
             setUploading(false);
           }

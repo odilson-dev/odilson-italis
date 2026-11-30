@@ -3,7 +3,7 @@ import AdminAuthCard from "@/components/admin/AdminAuthCard";
 import ConfirmRecoveryEmailForm from "@/components/admin/ConfirmRecoveryEmailForm";
 
 export const metadata: Metadata = {
-  title: "Confirmer l'email de recuperation | Odilson Italis",
+  title: "Confirmer l'email de récupération | Odilson Italis",
   robots: { index: false, follow: false },
 };
 
@@ -18,13 +18,13 @@ export default async function ConfirmRecoveryEmailPage({
   return (
     <AdminAuthCard
       title="Confirmer l'email"
-      description="Validez l'email de recuperation pour pouvoir reinitialiser votre mot de passe."
+      description="Validez l'email de récupération pour pouvoir réinitialiser votre mot de passe."
     >
       {emailCode ? (
         <ConfirmRecoveryEmailForm emailCode={emailCode} />
       ) : (
         <p className="text-sm text-[var(--admin-muted)]">
-          Ce lien est incomplet. Utilisez le lien recu par email.
+          Ce lien est incomplet. Utilisez le lien reçu par email.
         </p>
       )}
     </AdminAuthCard>

@@ -2,12 +2,14 @@
 
 import {
   Award,
+  BarChart3,
   Briefcase,
   FolderKanban,
   Inbox,
   LayoutDashboard,
   MessageSquareQuote,
   Settings,
+  Sparkles,
   UserRound,
   Users,
   Wrench,
@@ -18,6 +20,9 @@ import { usePathname } from "next/navigation";
 const navItems = [
   { href: "/admin", label: "Tableau de bord", icon: LayoutDashboard, exact: true },
   { href: "/admin/messages", label: "Messages", icon: Inbox },
+  { href: "/admin/hero", label: "Hero", icon: Sparkles },
+  { href: "/admin/about", label: "À propos", icon: UserRound },
+  { href: "/admin/stats", label: "Statistiques", icon: BarChart3 },
   { href: "/admin/projects", label: "Projets", icon: FolderKanban },
   { href: "/admin/experience", label: "Expérience", icon: Briefcase },
   {
@@ -25,14 +30,13 @@ const navItems = [
     label: "Témoignages",
     icon: MessageSquareQuote,
   },
-  { href: "/admin/about", label: "Hero / À propos / Stats", icon: UserRound },
   {
     href: "/admin/certifications",
     label: "Certifications",
     icon: Award,
   },
   { href: "/admin/skills", label: "Compétences", icon: Wrench },
-  { href: "/admin/community", label: "Galerie", icon: Users },
+  { href: "/admin/galery", label: "Galerie", icon: Users },
   { href: "/admin/settings", label: "Paramètres", icon: Settings },
 ];
 

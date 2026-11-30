@@ -7,15 +7,15 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function NewCommunityPhotoPage() {
+export default function NewGalleryPhotoPage() {
   return (
     <div className="admin-stack">
       <div>
         <Link
-          href="/admin/community"
+          href="/admin/galery"
           className="text-sm font-medium text-[var(--admin-muted)] underline-offset-2 hover:underline"
         >
-          Retour à la communauté
+          Retour à la galerie
         </Link>
         <h2 className="mt-2 admin-card-title">Nouvelle photo</h2>
       </div>

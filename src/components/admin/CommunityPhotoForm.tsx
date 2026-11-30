@@ -63,7 +63,7 @@ export default function CommunityPhotoForm({
           if (mode === "create") await createPhoto(payload);
           else if (photoId) await updatePhoto({ id: photoId, ...payload });
           adminToastSuccess("Photo enregistrée.");
-          router.push("/admin/community");
+          router.push("/admin/galery");
           router.refresh();
         } catch (err) {
           adminToastError(err, "Impossible d'enregistrer la photo.");
@@ -184,7 +184,7 @@ export default function CommunityPhotoForm({
           type="button"
           className="admin-btn-ghost"
           disabled={pending}
-          onClick={() => router.push("/admin/community")}
+          onClick={() => router.push("/admin/galery")}
         >
           Annuler
         </button>

@@ -8,6 +8,21 @@ export const metadata: Metadata = {
 
 const modules = [
   {
+    title: "Hero",
+    description: "Titres, bio, CTA et mots rotatifs de l'accueil.",
+    href: "/admin/hero",
+  },
+  {
+    title: "À propos",
+    description: "Textes et photo de la section À propos.",
+    href: "/admin/about",
+  },
+  {
+    title: "Statistiques",
+    description: "Chiffres affichés juste après À propos.",
+    href: "/admin/stats",
+  },
+  {
     title: "Projets",
     description: "Ajouter, modifier et publier les projets mis en avant.",
     href: "/admin/projects",
@@ -23,12 +38,6 @@ const modules = [
     href: "/admin/testimonials",
   },
   {
-    title: "Hero / À propos / Stats",
-    description:
-      "Hero, section À propos, et statistiques affichées juste après.",
-    href: "/admin/about",
-  },
-  {
     title: "Certifications",
     description: "Gérer les certifications et leurs images.",
     href: "/admin/certifications",
@@ -40,8 +49,8 @@ const modules = [
   },
   {
     title: "Galerie",
-    description: "Photos de la galerie et activité GitHub.",
-    href: "/admin/community",
+    description: "Gérer les photos affichées dans la galerie.",
+    href: "/admin/galery",
   },
   {
     title: "Paramètres",
@@ -57,7 +66,7 @@ export default function AdminDashboardPage() {
         <h2 className="admin-card-title">Bienvenue</h2>
         <p className="admin-card-copy">
           Le CMS admin couvre toutes les sections du portfolio. Importez le
-          contenu de chaque module une fois, puis editez librement.
+          contenu de chaque module une fois, puis éditez librement.
         </p>
         <div className="admin-card-actions flex flex-wrap gap-2">
           <Link href="/admin/settings" className="admin-btn-primary">

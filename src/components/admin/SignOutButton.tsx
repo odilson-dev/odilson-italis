@@ -29,7 +29,12 @@ export default function SignOutButton() {
         }
       }}
     >
-      {pending ? "Déconnexion..." : "Se déconnecter"}
+      <span className="admin-signout-full">
+        {pending ? "Déconnexion..." : "Se déconnecter"}
+      </span>
+      <span className="admin-signout-short">
+        {pending ? "…" : "Quitter"}
+      </span>
     </button>
   );
 }

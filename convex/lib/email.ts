@@ -30,6 +30,36 @@ export function normalizeAddress(value: string): string {
   return match ? match[1].trim() : trimmed;
 }
 
+export function parseFromHeader(value: string): {
+  email: string;
+  name?: string;
+} {
+  const trimmed = value.trim();
+  const match = trimmed.match(/^(.*?)\s*<([^>]+)>\s*$/);
+  if (match) {
+    const name = match[1].replace(/^["']|["']$/g, "").trim();
+    return {
+      email: normalizeAddress(match[2]),
+      name: name || undefined,
+    };
+  }
+  return { email: normalizeAddress(trimmed) };
+}
+
 export function addressesIncludeHello(addresses: string[]): boolean {
-  return addresses.some((address) => normalizeAddress(address) === HELLO_ADDRESS);
+  return addresses.some(
+    (address) => normalizeAddress(address) === HELLO_ADDRESS,
+  );
+}
+
+export function uniqueNormalizedAddresses(addresses: string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const address of addresses) {
+    const normalized = normalizeAddress(address);
+    if (!normalized || seen.has(normalized)) continue;
+    seen.add(normalized);
+    out.push(normalized);
+  }
+  return out;
 }

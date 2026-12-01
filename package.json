@@ -40,7 +40,7 @@
     "recharts": "^3.11.3",
     "resend": "^6.41.0",
     "sonner": "^2.0.7",
-    "svix": "^2.11.1",
+    "svix": "^1.99.1",
     "tailwind-merge": "^3.7.1",
     "tailwindcss": "^4.1.17",
     "three": "^0.181.2",

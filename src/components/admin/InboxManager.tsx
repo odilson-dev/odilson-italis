@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery } from "convex/react";
+import { useAction, useMutation, useQuery } from "convex/react";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { api } from "../../../convex/_generated/api";
@@ -39,6 +39,8 @@ export default function InboxManager({
   const messages = useQuery(api.emails.listInbox);
   const markRead = useMutation(api.emails.markRead);
   const replyToMessage = useMutation(api.emails.replyToMessage);
+  const composeEmail = useMutation(api.emails.composeEmail);
+  const syncInbound = useAction(api.emails.syncInboundFromResend);
   const [selectedId, setSelectedId] = useState<Id<"inboxMessages"> | null>(
     null,
   );
@@ -48,6 +50,12 @@ export default function InboxManager({
   const [busy, setBusy] = useState(false);
   const [replyBody, setReplyBody] = useState("");
   const [replyBusy, setReplyBusy] = useState(false);
+  const [composeOpen, setComposeOpen] = useState(false);
+  const [composeTo, setComposeTo] = useState("");
+  const [composeSubject, setComposeSubject] = useState("");
+  const [composeBody, setComposeBody] = useState("");
+  const [composeBusy, setComposeBusy] = useState(false);
+  const [syncBusy, setSyncBusy] = useState(false);
 
   const scoped = useMemo(() => {
     if (!messages) return [];
@@ -132,6 +140,50 @@ export default function InboxManager({
     }
   };
 
+  const onCompose = async () => {
+    const to = composeTo.trim();
+    const subject = composeSubject.trim();
+    const body = composeBody.trim();
+    if (!to || !subject || !body) {
+      adminToastError(
+        "Destinataire, objet et message sont requis.",
+        "Destinataire, objet et message sont requis.",
+      );
+      return;
+    }
+    setComposeBusy(true);
+    try {
+      const result = await composeEmail({ to, subject, body });
+      setComposeOpen(false);
+      setComposeTo("");
+      setComposeSubject("");
+      setComposeBody("");
+      setSelectedId(result.id);
+      setFilter("outbound");
+      adminToastSuccess("Email envoyé depuis hello@odilsonitalis.com.");
+    } catch (err) {
+      adminToastError(err, "Impossible d'envoyer l'email.");
+    } finally {
+      setComposeBusy(false);
+    }
+  };
+
+  const onSync = async () => {
+    setSyncBusy(true);
+    try {
+      const result = await syncInbound();
+      adminToastSuccess(
+        result.imported > 0
+          ? `${result.imported} email(s) importé(s) depuis Resend.`
+          : "Aucun nouvel email à importer.",
+      );
+    } catch (err) {
+      adminToastError(err, "Impossible de synchroniser les emails reçus.");
+    } finally {
+      setSyncBusy(false);
+    }
+  };
+
   if (messages === undefined) {
     return <p className="admin-muted">Chargement…</p>;
   }
@@ -151,6 +203,25 @@ export default function InboxManager({
           <p className="admin-muted">{subtitle}</p>
         </div>
         <div className="admin-inline-actions">
+          {variant === "hello_mailbox" ? (
+            <>
+              <button
+                type="button"
+                className="admin-btn-primary"
+                onClick={() => setComposeOpen((open) => !open)}
+              >
+                {composeOpen ? "Fermer" : "Nouvel email"}
+              </button>
+              <button
+                type="button"
+                className="admin-btn-ghost"
+                disabled={syncBusy}
+                onClick={() => void onSync()}
+              >
+                {syncBusy ? "Sync…" : "Synchroniser"}
+              </button>
+            </>
+          ) : null}
           <button
             type="button"
             className={`admin-btn-ghost${filter === "all" ? " is-active" : ""}`}
@@ -185,6 +256,66 @@ export default function InboxManager({
           ) : null}
         </div>
       </div>
+
+      {variant === "hello_mailbox" && composeOpen ? (
+        <div className="admin-compose admin-form">
+          <h2 className="admin-card-title">Nouvel email</h2>
+          <p className="admin-muted">
+            Envoi depuis hello@odilsonitalis.com. La signature des modèles
+            d&apos;emails sera ajoutée automatiquement.
+          </p>
+          <label htmlFor="compose-to">Destinataire</label>
+          <input
+            id="compose-to"
+            type="email"
+            value={composeTo}
+            onChange={(event) => setComposeTo(event.target.value)}
+            placeholder="destinataire@exemple.com"
+            disabled={composeBusy}
+          />
+          <label htmlFor="compose-subject">Objet</label>
+          <input
+            id="compose-subject"
+            type="text"
+            value={composeSubject}
+            onChange={(event) => setComposeSubject(event.target.value)}
+            placeholder="Objet"
+            disabled={composeBusy}
+          />
+          <label htmlFor="compose-body">Message</label>
+          <textarea
+            id="compose-body"
+            rows={8}
+            value={composeBody}
+            onChange={(event) => setComposeBody(event.target.value)}
+            placeholder="Votre message…"
+            disabled={composeBusy}
+          />
+          <div className="admin-inline-actions">
+            <button
+              type="button"
+              className="admin-btn-primary"
+              disabled={
+                composeBusy ||
+                !composeTo.trim() ||
+                !composeSubject.trim() ||
+                !composeBody.trim()
+              }
+              onClick={() => void onCompose()}
+            >
+              {composeBusy ? "Envoi…" : "Envoyer"}
+            </button>
+            <button
+              type="button"
+              className="admin-btn-ghost"
+              disabled={composeBusy}
+              onClick={() => setComposeOpen(false)}
+            >
+              Annuler
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       {filtered.length === 0 ? (
         <p className="admin-muted">Aucun élément pour ce filtre.</p>

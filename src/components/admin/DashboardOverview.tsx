@@ -1,10 +1,5 @@
 "use client";
 
-import { useQuery } from "convex/react";
-import { Inbox, Mail } from "lucide-react";
-import Link from "next/link";
-import { useMemo, useState } from "react";
-import { api } from "../../../convex/_generated/api";
 import CloudflareTrafficPanel from "@/components/admin/CloudflareTrafficPanel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,6 +11,11 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useQuery } from "convex/react";
+import { Inbox, Mail } from "lucide-react";
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { api } from "../../../convex/_generated/api";
 
 function formatWhen(ts: number | null) {
   if (!ts) return "Aucun";
@@ -73,69 +73,6 @@ function ctaLabel(id: string) {
   };
   return map[id] ?? id;
 }
-
-const modules = [
-  {
-    title: "Hero",
-    description: "Titres, bio, CTA et mots rotatifs de l'accueil.",
-    href: "/admin/hero",
-  },
-  {
-    title: "À propos",
-    description: "Textes et photo de la section À propos.",
-    href: "/admin/about",
-  },
-  {
-    title: "Statistiques",
-    description: "Chiffres affichés juste après À propos.",
-    href: "/admin/stats",
-  },
-  {
-    title: "Projets",
-    description: "Ajouter, modifier et publier les projets mis en avant.",
-    href: "/admin/projects",
-  },
-  {
-    title: "Expérience",
-    description: "Gérer le parcours professionnel et les responsabilités.",
-    href: "/admin/experience",
-  },
-  {
-    title: "Témoignages",
-    description: "Mettre à jour les avis clients affichés sur le site.",
-    href: "/admin/testimonials",
-  },
-  {
-    title: "Certifications",
-    description: "Gérer les certifications et leurs images.",
-    href: "/admin/certifications",
-  },
-  {
-    title: "Compétences",
-    description: "Grille de compétences et atouts (feature cards).",
-    href: "/admin/skills",
-  },
-  {
-    title: "Galerie",
-    description: "Gérer les photos affichées dans la galerie.",
-    href: "/admin/galery",
-  },
-  {
-    title: "Emails",
-    description: "Boîte hello@odilsonitalis.com (reçus et envoyés).",
-    href: "/admin/emails",
-  },
-  {
-    title: "Modèles d'emails",
-    description: "Textes automatiques et signature des réponses.",
-    href: "/admin/email-templates",
-  },
-  {
-    title: "Paramètres",
-    description: "Identité, contact, images et réseaux sociaux.",
-    href: "/admin/settings",
-  },
-];
 
 function MetricCard({
   label,
@@ -297,7 +234,9 @@ export default function DashboardOverview() {
           <CardHeader className="flex flex-row items-center justify-between gap-2">
             <div>
               <CardTitle>Checklist du site</CardTitle>
-              <CardDescription>État de publication du portfolio.</CardDescription>
+              <CardDescription>
+                État de publication du portfolio.
+              </CardDescription>
             </div>
             {checklistScore ? (
               <Badge variant="outline">
@@ -600,25 +539,6 @@ export default function DashboardOverview() {
           </CardContent>
         </Card>
       </div>
-
-      <section className="admin-stack">
-        <h3 className="text-lg font-semibold">Modules</h3>
-        <div className="admin-grid">
-          {modules.map((module) => (
-            <Card key={module.title}>
-              <CardHeader>
-                <CardTitle>{module.title}</CardTitle>
-                <CardDescription>{module.description}</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Button asChild variant="outline" size="sm">
-                  <Link href={module.href}>Ouvrir</Link>
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }

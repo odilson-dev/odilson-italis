@@ -30,6 +30,9 @@ export const metadata: Metadata = {
     "typescript developer",
   ],
   authors: [{ name: "Odilson Italis" }],
+  alternates: {
+    canonical: "/",
+  },
   robots: { index: true, follow: true },
   openGraph: {
     type: "website",

@@ -20,8 +20,10 @@ type Draft = {
 
 const PLACEHOLDERS: Record<TemplateKey, string> = {
   contact_auto_reply: "{{name}}, {{toName}}, {{hello}}",
-  contact_admin_notify: "{{name}}, {{email}}, {{message}}, {{toName}}, {{hello}}",
-  inbound_forward: "{{email}}, {{to}}, {{subject}}, {{message}}, {{hello}}",
+  contact_admin_notify:
+    "{{name}}, {{email}}, {{message}}, {{toName}}, {{hello}} (+ bouton Voir le message)",
+  inbound_forward:
+    "{{email}}, {{to}}, {{subject}}, {{message}}, {{hello}} (+ bouton Voir le message)",
   reply_signature: "{{toName}}, {{hello}}",
 };
 
@@ -93,12 +95,11 @@ export default function EmailTemplatesManager() {
     <div className="admin-stack">
       <div className="admin-page-header">
         <div>
-          <h1 className="admin-page-title">Emails</h1>
+          <h1 className="admin-page-title">Modèles d&apos;emails</h1>
           <p className="admin-muted">
-            Modèles envoyés automatiquement et signature des réponses manuelles.
-            L&apos;auto-réponse suit la langue du portfolio. Les copies admin
-            restent en français. Le texte écrit par le visiteur n&apos;est pas
-            traduit.
+            Textes automatiques et signature des réponses. L&apos;auto-réponse
+            suit la langue du portfolio. Les copies admin restent en français.
+            Le texte écrit par le visiteur n&apos;est pas traduit.
           </p>
         </div>
         <button

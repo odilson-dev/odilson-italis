@@ -24,7 +24,18 @@ import {
   normalizeAddress,
 } from "./lib/email";
 import { renderStoredTemplate } from "./emailTemplates";
+import { env } from "./_generated/server";
 import { resend } from "./sendEmails";
+
+function inboxMessageUrl(
+  messageId: string,
+  source: "contact_form" | "inbound" | "outbound",
+): string {
+  const base = (env.SITE_URL ?? "https://odilsonitalis.com").replace(/\/$/, "");
+  const path =
+    source === "contact_form" ? "/admin/messages" : "/admin/emails";
+  return `${base}${path}?id=${encodeURIComponent(messageId)}`;
+}
 
 export const submitContact = mutation({
   args: {
@@ -89,13 +100,19 @@ export const submitContact = mutation({
       entityType: "inboxMessages",
       entityId: inboxId,
       label: `Contact: ${name}`,
-      href: "/admin/messages",
+      href: `/admin/messages?id=${inboxId}`,
     });
 
     const notify = await renderStoredTemplate(ctx, {
       key: "contact_admin_notify",
       locale: "fr",
-      vars: { name, email, message, toName },
+      vars: {
+        name,
+        email,
+        message,
+        toName,
+        messageUrl: inboxMessageUrl(inboxId, "contact_form"),
+      },
     });
     await resend.sendEmail(ctx, {
       from: HELLO_FROM,
@@ -280,12 +297,28 @@ export const replyToMessage = mutation({
       updatedAt: now,
     });
 
+    const outboundId = await ctx.db.insert("inboxMessages", {
+      source: "outbound",
+      fromName: toName,
+      fromEmail: HELLO_ADDRESS,
+      toEmails: [normalizeAddress(message.fromEmail)],
+      subject,
+      text: content.text,
+      html: content.html,
+      locale: signatureLocale,
+      inReplyToId: args.id,
+      read: true,
+      forwarded: false,
+      receivedAt: now,
+      updatedAt: now,
+    });
+
     await logActivity(ctx, {
       action: "updated",
       entityType: "inboxMessages",
-      entityId: args.id,
+      entityId: outboundId,
       label: `Réponse: ${subject}`,
-      href: "/admin/messages",
+      href: `/admin/emails?id=${outboundId}`,
     });
 
     return { ok: true as const };
@@ -343,7 +376,7 @@ export const storeInbound = internalMutation({
       entityType: "inboxMessages",
       entityId: id,
       label: args.subject || "(sans objet)",
-      href: "/admin/messages",
+      href: `/admin/emails?id=${id}`,
     });
     return { id, created: true as const };
   },
@@ -430,6 +463,7 @@ export const processInbound = internalAction({
         subject: message.subject,
         message: originalBody,
         hello: HELLO_ADDRESS,
+        messageUrl: inboxMessageUrl(stored.id, "inbound"),
       },
     });
 

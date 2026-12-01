@@ -198,7 +198,11 @@ export default defineSchema({
     .index("by_key", ["key"]),
 
   inboxMessages: defineTable({
-    source: v.union(v.literal("contact_form"), v.literal("inbound")),
+    source: v.union(
+      v.literal("contact_form"),
+      v.literal("inbound"),
+      v.literal("outbound"),
+    ),
     resendEmailId: v.optional(v.string()),
     fromName: v.optional(v.string()),
     fromEmail: v.string(),
@@ -207,6 +211,7 @@ export default defineSchema({
     text: v.optional(v.string()),
     html: v.optional(v.string()),
     locale: v.optional(v.union(v.literal("en"), v.literal("fr"))),
+    inReplyToId: v.optional(v.id("inboxMessages")),
     read: v.boolean(),
     forwarded: v.boolean(),
     repliedAt: v.optional(v.number()),
@@ -216,7 +221,8 @@ export default defineSchema({
   })
     .index("by_receivedAt", ["receivedAt"])
     .index("by_resendEmailId", ["resendEmailId"])
-    .index("by_fromEmail_and_receivedAt", ["fromEmail", "receivedAt"]),
+    .index("by_fromEmail_and_receivedAt", ["fromEmail", "receivedAt"])
+    .index("by_source_and_receivedAt", ["source", "receivedAt"]),
 
   /** Editable transactional email templates (FR/EN). */
   emailTemplates: defineTable({

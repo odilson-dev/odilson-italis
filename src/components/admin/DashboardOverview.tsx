@@ -122,8 +122,13 @@ const modules = [
   },
   {
     title: "Emails",
-    description: "Modèles automatiques et signature des réponses.",
+    description: "Boîte hello@odilsonitalis.com (reçus et envoyés).",
     href: "/admin/emails",
+  },
+  {
+    title: "Modèles d'emails",
+    description: "Textes automatiques et signature des réponses.",
+    href: "/admin/email-templates",
   },
   {
     title: "Paramètres",

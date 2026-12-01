@@ -59,7 +59,7 @@ export const DEFAULT_EMAIL_TEMPLATES: Array<{
     key: "contact_admin_notify",
     label: "Notification formulaire (admin)",
     description:
-      "Copie envoyée sur ton email admin. Toujours en français. Le message du visiteur ({{message}}) reste tel qu'écrit.",
+      "Copie envoyée sur ton email admin. Toujours en français. Le message du visiteur ({{message}}) reste tel qu'écrit. Un bouton Voir le message est ajouté automatiquement.",
     subject: {
       fr: "Nouveau message de {{name}}",
       en: "Nouveau message de {{name}}",
@@ -87,7 +87,7 @@ export const DEFAULT_EMAIL_TEMPLATES: Array<{
     key: "inbound_forward",
     label: "Transfert email hello@ (admin)",
     description:
-      "Transfert vers Gmail quand un email arrive sur hello@. Toujours en français. Le contenu reçu reste inchangé.",
+      "Transfert vers Gmail quand un email arrive sur hello@. Toujours en français. Le contenu reçu reste inchangé. Un bouton Voir le message est ajouté automatiquement.",
     subject: {
       fr: "[hello] {{subject}}",
       en: "[hello] {{subject}}",
@@ -115,7 +115,7 @@ export const DEFAULT_EMAIL_TEMPLATES: Array<{
     key: "reply_signature",
     label: "Signature des réponses manuelles",
     description:
-      "Ajoutée à la fin de tes réponses depuis Messages. Langue = locale du message si connue, sinon français.",
+      "Ajoutée à la fin de tes réponses manuelles. Langue = locale du message si connue, sinon français.",
     subject: {
       fr: "",
       en: "",
@@ -149,6 +149,33 @@ export function textToHtml(text: string): string {
   return escapeHtml(text).replaceAll("\n", "<br/>");
 }
 
+function appendMessageCta(args: {
+  text: string;
+  html: string;
+  messageUrl?: string;
+}): { text: string; html: string } {
+  const messageUrl = args.messageUrl?.trim();
+  if (!messageUrl) {
+    return { text: args.text, html: args.html };
+  }
+
+  const text = `${args.text}\n\nVoir le message et y répondre:\n${messageUrl}`;
+  const safeUrl = escapeHtml(messageUrl);
+  const html = `${args.html}
+<p style="margin:28px 0 8px;">
+  <a href="${safeUrl}"
+     style="display:inline-block;padding:12px 18px;background:#0e0e10;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600;">
+    Voir le message
+  </a>
+</p>
+<p style="margin:0;font-size:12px;color:#5b6170;">
+  Ou ouvre ce lien:<br/>
+  <a href="${safeUrl}" style="color:#5b6170;">${safeUrl}</a>
+</p>`;
+
+  return { text, html };
+}
+
 export function renderEmailContent(args: {
   subjectTemplate: string;
   bodyTemplate: string;
@@ -158,10 +185,15 @@ export function renderEmailContent(args: {
     .replace(/[\r\n]+/g, " ")
     .trim();
   const text = renderTemplate(args.bodyTemplate, args.vars).trim();
-  return {
-    subject: subject || "(sans objet)",
+  const withCta = appendMessageCta({
     text,
     html: textToHtml(text),
+    messageUrl: args.vars.messageUrl,
+  });
+  return {
+    subject: subject || "(sans objet)",
+    text: withCta.text,
+    html: withCta.html,
   };
 }
 
@@ -174,6 +206,7 @@ export function baseTemplateVars(extra: TemplateVars = {}): TemplateVars {
     message: "",
     subject: "",
     to: "",
+    messageUrl: "",
     ...extra,
   };
 }

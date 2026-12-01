@@ -1,10 +1,13 @@
 "use client";
 
 import { useMutation, useQuery } from "convex/react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { adminToastError, adminToastSuccess } from "@/lib/adminToast";
+
+type InboxVariant = "contact_form" | "hello_mailbox";
 
 function formatWhen(ts: number) {
   return new Intl.DateTimeFormat("fr-FR", {
@@ -13,38 +16,85 @@ function formatWhen(ts: number) {
   }).format(ts);
 }
 
-export default function InboxManager() {
+function sourceLabel(source: string) {
+  switch (source) {
+    case "contact_form":
+      return "Formulaire";
+    case "inbound":
+      return "Reçu";
+    case "outbound":
+      return "Envoyé";
+    default:
+      return source;
+  }
+}
+
+export default function InboxManager({
+  variant,
+}: {
+  variant: InboxVariant;
+}) {
+  const searchParams = useSearchParams();
+  const deepLinkId = searchParams.get("id");
   const messages = useQuery(api.emails.listInbox);
   const markRead = useMutation(api.emails.markRead);
   const replyToMessage = useMutation(api.emails.replyToMessage);
   const [selectedId, setSelectedId] = useState<Id<"inboxMessages"> | null>(
     null,
   );
-  const [filter, setFilter] = useState<"all" | "hello" | "unread">("hello");
+  const [filter, setFilter] = useState<"all" | "unread" | "inbound" | "outbound">(
+    "all",
+  );
   const [busy, setBusy] = useState(false);
   const [replyBody, setReplyBody] = useState("");
   const [replyBusy, setReplyBusy] = useState(false);
 
-  const filtered = useMemo(() => {
+  const scoped = useMemo(() => {
     if (!messages) return [];
-    return messages.filter((message) => {
+    if (variant === "contact_form") {
+      return messages.filter((message) => message.source === "contact_form");
+    }
+    return messages.filter(
+      (message) =>
+        message.source === "inbound" || message.source === "outbound",
+    );
+  }, [messages, variant]);
+
+  useEffect(() => {
+    if (!deepLinkId || !scoped.length) return;
+    const match = scoped.find((message) => message._id === deepLinkId);
+    if (!match) return;
+    setSelectedId(match._id);
+    setFilter("all");
+    setReplyBody("");
+    if (!match.read && match.source !== "outbound") {
+      void markRead({ id: match._id, read: true }).catch(() => {
+        /* ignore deep-link mark-read failures */
+      });
+    }
+  }, [deepLinkId, scoped, markRead]);
+
+  const filtered = useMemo(() => {
+    return scoped.filter((message) => {
       if (filter === "unread") return !message.read;
-      if (filter === "hello") {
-        return (
-          message.source === "contact_form" ||
-          message.toEmails.some((to) =>
-            to.toLowerCase().includes("hello@odilsonitalis.com"),
-          )
-        );
-      }
+      if (filter === "inbound") return message.source === "inbound";
+      if (filter === "outbound") return message.source === "outbound";
       return true;
     });
-  }, [messages, filter]);
+  }, [scoped, filter]);
 
   const selected =
+    (selectedId
+      ? scoped.find((message) => message._id === selectedId)
+      : null) ??
     filtered.find((message) => message._id === selectedId) ??
     filtered[0] ??
     null;
+
+  const canReply =
+    selected !== null &&
+    selected.source !== "outbound" &&
+    (variant === "contact_form" || selected.source === "inbound");
 
   const onToggleRead = async (id: Id<"inboxMessages">, read: boolean) => {
     setBusy(true);
@@ -61,7 +111,7 @@ export default function InboxManager() {
   };
 
   const onReply = async () => {
-    if (!selected) return;
+    if (!selected || !canReply) return;
     const body = replyBody.trim();
     if (!body) {
       adminToastError(
@@ -83,25 +133,30 @@ export default function InboxManager() {
   };
 
   if (messages === undefined) {
-    return <p className="admin-muted">Chargement des messages…</p>;
+    return <p className="admin-muted">Chargement…</p>;
   }
+
+  const title =
+    variant === "contact_form" ? "Messages" : "Emails";
+  const subtitle =
+    variant === "contact_form"
+      ? "Messages reçus depuis le formulaire de contact du site."
+      : "Emails reçus et envoyés via hello@odilsonitalis.com.";
 
   return (
     <div className="admin-stack">
       <div className="admin-page-header">
         <div>
-          <h1 className="admin-page-title">Messages</h1>
-          <p className="admin-muted">
-            Formulaire de contact et emails reçus sur hello@odilsonitalis.com
-          </p>
+          <h1 className="admin-page-title">{title}</h1>
+          <p className="admin-muted">{subtitle}</p>
         </div>
         <div className="admin-inline-actions">
           <button
             type="button"
-            className={`admin-btn-ghost${filter === "hello" ? " is-active" : ""}`}
-            onClick={() => setFilter("hello")}
+            className={`admin-btn-ghost${filter === "all" ? " is-active" : ""}`}
+            onClick={() => setFilter("all")}
           >
-            hello@
+            Tous
           </button>
           <button
             type="button"
@@ -110,18 +165,29 @@ export default function InboxManager() {
           >
             Non lus
           </button>
-          <button
-            type="button"
-            className={`admin-btn-ghost${filter === "all" ? " is-active" : ""}`}
-            onClick={() => setFilter("all")}
-          >
-            Tous
-          </button>
+          {variant === "hello_mailbox" ? (
+            <>
+              <button
+                type="button"
+                className={`admin-btn-ghost${filter === "inbound" ? " is-active" : ""}`}
+                onClick={() => setFilter("inbound")}
+              >
+                Reçus
+              </button>
+              <button
+                type="button"
+                className={`admin-btn-ghost${filter === "outbound" ? " is-active" : ""}`}
+                onClick={() => setFilter("outbound")}
+              >
+                Envoyés
+              </button>
+            </>
+          ) : null}
         </div>
       </div>
 
       {filtered.length === 0 ? (
-        <p className="admin-muted">Aucun message pour ce filtre.</p>
+        <p className="admin-muted">Aucun élément pour ce filtre.</p>
       ) : (
         <div className="admin-inbox-grid">
           <ul className="admin-inbox-list">
@@ -137,7 +203,7 @@ export default function InboxManager() {
                     onClick={() => {
                       setSelectedId(message._id);
                       setReplyBody("");
-                      if (!message.read) {
+                      if (!message.read && message.source !== "outbound") {
                         void onToggleRead(message._id, true);
                       }
                     }}
@@ -146,15 +212,15 @@ export default function InboxManager() {
                       {message.subject}
                     </span>
                     <span className="admin-inbox-item-meta">
-                      {message.fromName
-                        ? `${message.fromName} <${message.fromEmail}>`
-                        : message.fromEmail}
+                      {message.source === "outbound"
+                        ? `À: ${message.toEmails.join(", ")}`
+                        : message.fromName
+                          ? `${message.fromName} <${message.fromEmail}>`
+                          : message.fromEmail}
                     </span>
                     <span className="admin-inbox-item-meta">
                       {formatWhen(message.receivedAt)} ·{" "}
-                      {message.source === "contact_form"
-                        ? "Formulaire"
-                        : "Inbound"}
+                      {sourceLabel(message.source)}
                       {message.repliedAt ? " · répondu" : ""}
                     </span>
                   </button>
@@ -178,23 +244,26 @@ export default function InboxManager() {
                     À: {selected.toEmails.join(", ")}
                   </p>
                   <p className="admin-muted">
-                    {formatWhen(selected.receivedAt)}
+                    {formatWhen(selected.receivedAt)} ·{" "}
+                    {sourceLabel(selected.source)}
                     {selected.forwarded ? " · transféré vers Gmail" : ""}
                     {selected.repliedAt
                       ? ` · répondu le ${formatWhen(selected.repliedAt)}`
                       : ""}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  className="admin-btn-ghost"
-                  disabled={busy}
-                  onClick={() =>
-                    void onToggleRead(selected._id, !selected.read)
-                  }
-                >
-                  {selected.read ? "Marquer non lu" : "Marquer lu"}
-                </button>
+                {selected.source !== "outbound" ? (
+                  <button
+                    type="button"
+                    className="admin-btn-ghost"
+                    disabled={busy}
+                    onClick={() =>
+                      void onToggleRead(selected._id, !selected.read)
+                    }
+                  >
+                    {selected.read ? "Marquer non lu" : "Marquer lu"}
+                  </button>
+                ) : null}
               </header>
               <div className="admin-inbox-body">
                 {selected.text ? (
@@ -211,39 +280,43 @@ export default function InboxManager() {
                 )}
               </div>
 
-              {selected.lastReplyText ? (
+              {selected.lastReplyText && selected.source !== "outbound" ? (
                 <div className="admin-inbox-last-reply">
                   <p className="admin-muted">Dernière réponse envoyée</p>
                   <pre>{selected.lastReplyText}</pre>
                 </div>
               ) : null}
 
-              <div className="admin-inbox-reply admin-form">
-                <label htmlFor="inbox-reply">
-                  Répondre depuis hello@odilsonitalis.com
-                </label>
-                <textarea
-                  id="inbox-reply"
-                  rows={6}
-                  value={replyBody}
-                  onChange={(event) => setReplyBody(event.target.value)}
-                  placeholder="Votre réponse…"
-                  disabled={replyBusy}
-                />
-                <p className="admin-muted">
-                  La signature définie dans Emails sera ajoutée automatiquement.
-                </p>
-                <div className="admin-inline-actions">
-                  <button
-                    type="button"
-                    className="admin-btn-primary"
-                    disabled={replyBusy || !replyBody.trim()}
-                    onClick={() => void onReply()}
-                  >
-                    {replyBusy ? "Envoi…" : "Envoyer la réponse"}
-                  </button>
+              {canReply ? (
+                <div className="admin-inbox-reply admin-form">
+                  <label htmlFor="inbox-reply">
+                    Répondre depuis hello@odilsonitalis.com
+                  </label>
+                  <textarea
+                    id="inbox-reply"
+                    rows={6}
+                    value={replyBody}
+                    onChange={(event) => setReplyBody(event.target.value)}
+                    placeholder="Votre réponse…"
+                    disabled={replyBusy}
+                  />
+                  <p className="admin-muted">
+                    La signature définie dans Modèles d&apos;emails sera ajoutée
+                    automatiquement. La réponse apparaîtra aussi dans Emails
+                    (envoyés).
+                  </p>
+                  <div className="admin-inline-actions">
+                    <button
+                      type="button"
+                      className="admin-btn-primary"
+                      disabled={replyBusy || !replyBody.trim()}
+                      onClick={() => void onReply()}
+                    >
+                      {replyBusy ? "Envoi…" : "Envoyer la réponse"}
+                    </button>
+                  </div>
                 </div>
-              </div>
+              ) : null}
             </article>
           ) : null}
         </div>

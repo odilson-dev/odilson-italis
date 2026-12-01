@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import EmailTemplatesManager from "@/components/admin/EmailTemplatesManager";
+import { Suspense } from "react";
+import InboxManager from "@/components/admin/InboxManager";
 
 export const metadata: Metadata = {
   title: "Emails | Admin",
@@ -7,5 +8,9 @@ export const metadata: Metadata = {
 };
 
 export default function AdminEmailsPage() {
-  return <EmailTemplatesManager />;
+  return (
+    <Suspense fallback={<p className="admin-muted">Chargement…</p>}>
+      <InboxManager variant="hello_mailbox" />
+    </Suspense>
+  );
 }

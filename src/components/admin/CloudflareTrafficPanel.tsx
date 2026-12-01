@@ -271,7 +271,7 @@ export default function CloudflareTrafficPanel() {
         ) : (
           <>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-lg border p-3">
+              <div className="bg-muted/60 rounded-lg p-3">
                 <p className="text-muted-foreground text-xs font-semibold uppercase">
                   Pages vues
                 </p>
@@ -279,7 +279,7 @@ export default function CloudflareTrafficPanel() {
                   {formatCompact(traffic.totals.pageViews)}
                 </p>
               </div>
-              <div className="rounded-lg border p-3">
+              <div className="bg-muted/60 rounded-lg p-3">
                 <p className="text-muted-foreground text-xs font-semibold uppercase">
                   Visiteurs uniques
                 </p>
@@ -290,7 +290,7 @@ export default function CloudflareTrafficPanel() {
                   Somme des uniques journaliers
                 </p>
               </div>
-              <div className="rounded-lg border p-3">
+              <div className="bg-muted/60 rounded-lg p-3">
                 <p className="text-muted-foreground text-xs font-semibold uppercase">
                   Requêtes
                 </p>
@@ -298,7 +298,7 @@ export default function CloudflareTrafficPanel() {
                   {formatCompact(traffic.totals.requests)}
                 </p>
               </div>
-              <div className="rounded-lg border p-3">
+              <div className="bg-muted/60 rounded-lg p-3">
                 <p className="text-muted-foreground text-xs font-semibold uppercase">
                   Bande passante
                 </p>
@@ -309,7 +309,7 @@ export default function CloudflareTrafficPanel() {
             </div>
 
             <div className="grid gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-              <div className="rounded-lg border p-3">
+              <div className="bg-muted/60 rounded-lg p-3">
                 <p className="mb-3 text-sm font-medium">Pages vues</p>
                 <div className="h-64 w-full">
                   <ResponsiveContainer width="100%" height="100%">
@@ -380,7 +380,7 @@ export default function CloudflareTrafficPanel() {
                 </div>
               </div>
 
-              <div className="rounded-lg border p-3">
+              <div className="bg-muted/60 rounded-lg p-3">
                 <p className="mb-1 text-sm font-medium">Pays</p>
                 <p className="text-muted-foreground mb-3 text-xs">
                   Top destinations par requêtes CDN

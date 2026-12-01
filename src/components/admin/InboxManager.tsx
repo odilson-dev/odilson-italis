@@ -16,11 +16,14 @@ function formatWhen(ts: number) {
 export default function InboxManager() {
   const messages = useQuery(api.emails.listInbox);
   const markRead = useMutation(api.emails.markRead);
+  const replyToMessage = useMutation(api.emails.replyToMessage);
   const [selectedId, setSelectedId] = useState<Id<"inboxMessages"> | null>(
     null,
   );
   const [filter, setFilter] = useState<"all" | "hello" | "unread">("hello");
   const [busy, setBusy] = useState(false);
+  const [replyBody, setReplyBody] = useState("");
+  const [replyBusy, setReplyBusy] = useState(false);
 
   const filtered = useMemo(() => {
     if (!messages) return [];
@@ -48,12 +51,34 @@ export default function InboxManager() {
     try {
       await markRead({ id, read });
       adminToastSuccess(
-        read ? "Message marque comme lu." : "Message marque comme non lu.",
+        read ? "Message marqué comme lu." : "Message marqué comme non lu.",
       );
     } catch (err) {
       adminToastError(err, "Impossible de mettre à jour le message.");
     } finally {
       setBusy(false);
+    }
+  };
+
+  const onReply = async () => {
+    if (!selected) return;
+    const body = replyBody.trim();
+    if (!body) {
+      adminToastError(
+        "Écrivez une réponse avant d'envoyer.",
+        "Écrivez une réponse avant d'envoyer.",
+      );
+      return;
+    }
+    setReplyBusy(true);
+    try {
+      await replyToMessage({ id: selected._id, body });
+      setReplyBody("");
+      adminToastSuccess("Réponse envoyée depuis hello@odilsonitalis.com.");
+    } catch (err) {
+      adminToastError(err, "Impossible d'envoyer la réponse.");
+    } finally {
+      setReplyBusy(false);
     }
   };
 
@@ -111,6 +136,7 @@ export default function InboxManager() {
                     }`}
                     onClick={() => {
                       setSelectedId(message._id);
+                      setReplyBody("");
                       if (!message.read) {
                         void onToggleRead(message._id, true);
                       }
@@ -129,6 +155,7 @@ export default function InboxManager() {
                       {message.source === "contact_form"
                         ? "Formulaire"
                         : "Inbound"}
+                      {message.repliedAt ? " · répondu" : ""}
                     </span>
                   </button>
                 </li>
@@ -148,11 +175,14 @@ export default function InboxManager() {
                       : selected.fromEmail}
                   </p>
                   <p className="admin-muted">
-                    A: {selected.toEmails.join(", ")}
+                    À: {selected.toEmails.join(", ")}
                   </p>
                   <p className="admin-muted">
                     {formatWhen(selected.receivedAt)}
-                    {selected.forwarded ? " · transfere vers Gmail" : ""}
+                    {selected.forwarded ? " · transféré vers Gmail" : ""}
+                    {selected.repliedAt
+                      ? ` · répondu le ${formatWhen(selected.repliedAt)}`
+                      : ""}
                   </p>
                 </div>
                 <button
@@ -179,6 +209,40 @@ export default function InboxManager() {
                 ) : (
                   <pre>(vide)</pre>
                 )}
+              </div>
+
+              {selected.lastReplyText ? (
+                <div className="admin-inbox-last-reply">
+                  <p className="admin-muted">Dernière réponse envoyée</p>
+                  <pre>{selected.lastReplyText}</pre>
+                </div>
+              ) : null}
+
+              <div className="admin-inbox-reply admin-form">
+                <label htmlFor="inbox-reply">
+                  Répondre depuis hello@odilsonitalis.com
+                </label>
+                <textarea
+                  id="inbox-reply"
+                  rows={6}
+                  value={replyBody}
+                  onChange={(event) => setReplyBody(event.target.value)}
+                  placeholder="Votre réponse…"
+                  disabled={replyBusy}
+                />
+                <p className="admin-muted">
+                  La signature définie dans Emails sera ajoutée automatiquement.
+                </p>
+                <div className="admin-inline-actions">
+                  <button
+                    type="button"
+                    className="admin-btn-primary"
+                    disabled={replyBusy || !replyBody.trim()}
+                    onClick={() => void onReply()}
+                  >
+                    {replyBusy ? "Envoi…" : "Envoyer la réponse"}
+                  </button>
+                </div>
               </div>
             </article>
           ) : null}

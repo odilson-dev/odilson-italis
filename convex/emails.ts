@@ -23,79 +23,8 @@ import {
   isValidEmail,
   normalizeAddress,
 } from "./lib/email";
+import { renderStoredTemplate } from "./emailTemplates";
 import { resend } from "./sendEmails";
-
-function contactNotifyBodies(args: {
-  name: string;
-  email: string;
-  message: string;
-}) {
-  const text = [
-    `Nouveau message depuis le site.`,
-    ``,
-    `Nom: ${args.name}`,
-    `Email: ${args.email}`,
-    ``,
-    args.message,
-  ].join("\n");
-
-  const html = `
-    <p><strong>Nouveau message depuis le site</strong></p>
-    <p><strong>Nom:</strong> ${escapeHtml(args.name)}<br/>
-    <strong>Email:</strong> ${escapeHtml(args.email)}</p>
-    <p>${escapeHtml(args.message).replaceAll("\n", "<br/>")}</p>
-  `.trim();
-
-  return { text, html };
-}
-
-function autoReplyBodies(args: {
-  name: string;
-  locale: "en" | "fr";
-  toName: string;
-}) {
-  if (args.locale === "fr") {
-    const text = [
-      `Bonjour ${args.name},`,
-      ``,
-      `Merci pour votre message. Je l'ai bien recu et je vous repondrai rapidement.`,
-      ``,
-      `Cordialement,`,
-      args.toName,
-      HELLO_ADDRESS,
-    ].join("\n");
-    const html = `
-      <p>Bonjour ${escapeHtml(args.name)},</p>
-      <p>Merci pour votre message. Je l'ai bien recu et je vous repondrai rapidement.</p>
-      <p>Cordialement,<br/>${escapeHtml(args.toName)}<br/>${HELLO_ADDRESS}</p>
-    `.trim();
-    return {
-      subject: "Merci pour votre message",
-      text,
-      html,
-    };
-  }
-
-  const text = [
-    `Hi ${args.name},`,
-    ``,
-    `Thanks for your message. I received it and will get back to you soon.`,
-    ``,
-    `Best,`,
-    args.toName,
-    HELLO_ADDRESS,
-  ].join("\n");
-  const html = `
-    <p>Hi ${escapeHtml(args.name)},</p>
-    <p>Thanks for your message. I received it and will get back to you soon.</p>
-    <p>Best,<br/>${escapeHtml(args.toName)}<br/>${HELLO_ADDRESS}</p>
-  `.trim();
-  return {
-    subject: "Thanks for your message",
-    text,
-    html,
-  };
-}
 
 export const submitContact = mutation({
   args: {
@@ -163,21 +92,25 @@ export const submitContact = mutation({
       href: "/admin/messages",
     });
 
-    const notify = contactNotifyBodies({ name, email, message });
+    const notify = await renderStoredTemplate(ctx, {
+      key: "contact_admin_notify",
+      locale: "fr",
+      vars: { name, email, message, toName },
+    });
     await resend.sendEmail(ctx, {
       from: HELLO_FROM,
       to: notifyTo,
       replyTo: [email],
-      subject: `Nouveau message de ${name}`,
+      subject: notify.subject,
       text: notify.text,
       html: notify.html,
       idempotencyKey: `contact-notify:${email}:${now}`,
     });
 
-    const reply = autoReplyBodies({
-      name,
+    const reply = await renderStoredTemplate(ctx, {
+      key: "contact_auto_reply",
       locale: args.locale,
-      toName,
+      vars: { name, email, message, toName },
     });
     await resend.sendEmail(ctx, {
       from: HELLO_FROM,
@@ -230,6 +163,132 @@ export const markRead = mutation({
       updatedAt: Date.now(),
     });
     return null;
+  },
+});
+
+function replySubject(subject: string): string {
+  const trimmed = subject.trim() || "(sans objet)";
+  return /^re\s*:/i.test(trimmed) ? trimmed : `Re: ${trimmed}`;
+}
+
+function replyBodies(args: {
+  body: string;
+  originalFrom: string;
+  originalText?: string;
+  originalReceivedAt: number;
+}) {
+  const when = new Intl.DateTimeFormat("fr-FR", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "UTC",
+  }).format(args.originalReceivedAt);
+
+  const quoted =
+    args.originalText?.trim() ||
+    "(message d'origine sans texte brut)";
+
+  const text = [
+    args.body.trim(),
+    ``,
+    `---`,
+    `Le ${when} UTC, ${args.originalFrom} a écrit :`,
+    ...quoted.split("\n").map((line) => `> ${line}`),
+  ].join("\n");
+
+  const html = `
+    <div>${escapeHtml(args.body.trim()).replaceAll("\n", "<br/>")}</div>
+    <hr/>
+    <p style="color:#5b6170;font-size:13px;">
+      Le ${escapeHtml(when)} UTC, ${escapeHtml(args.originalFrom)} a écrit :
+    </p>
+    <blockquote style="margin:0;padding-left:12px;border-left:3px solid #d0d4dc;color:#5b6170;">
+      ${escapeHtml(quoted).replaceAll("\n", "<br/>")}
+    </blockquote>
+  `.trim();
+
+  return { text, html };
+}
+
+/** Reply from hello@ to the original sender of an inbox message. */
+export const replyToMessage = mutation({
+  args: {
+    id: v.id("inboxMessages"),
+    body: v.string(),
+  },
+  returns: v.object({ ok: v.literal(true) }),
+  handler: async (ctx, args) => {
+    await requireAdmin(ctx);
+    const message = await ctx.db.get(args.id);
+    if (!message) {
+      throw new Error("Message introuvable");
+    }
+
+    const body = args.body.trim();
+    if (!body || body.length > MAX_MESSAGE_LENGTH) {
+      throw new Error("Réponse invalide");
+    }
+    if (!isValidEmail(message.fromEmail)) {
+      throw new Error("Adresse destinataire invalide");
+    }
+    if (normalizeAddress(message.fromEmail) === HELLO_ADDRESS) {
+      throw new Error("Impossible de répondre à hello@");
+    }
+
+    const settings = await ctx.db
+      .query("siteSettings")
+      .withIndex("by_key", (q) => q.eq("key", "default"))
+      .unique();
+    const toName = settings?.contactToName ?? "Odilson Italis";
+    const signatureLocale =
+      message.locale === "en" || message.locale === "fr"
+        ? message.locale
+        : "fr";
+    const signature = await renderStoredTemplate(ctx, {
+      key: "reply_signature",
+      locale: signatureLocale,
+      vars: { toName },
+    });
+
+    const now = Date.now();
+    const subject = replySubject(message.subject);
+    const bodyWithSignature = signature.text
+      ? `${body}\n${signature.text}`
+      : body;
+    const content = replyBodies({
+      body: bodyWithSignature,
+      originalFrom: message.fromName
+        ? `${message.fromName} <${message.fromEmail}>`
+        : message.fromEmail,
+      originalText: message.text,
+      originalReceivedAt: message.receivedAt,
+    });
+
+    await resend.sendEmail(ctx, {
+      from: HELLO_FROM,
+      to: message.fromEmail,
+      replyTo: [HELLO_ADDRESS],
+      subject,
+      text: content.text,
+      html: content.html,
+      idempotencyKey: `inbox-reply:${args.id}:${now}`,
+    });
+
+    await ctx.db.patch(args.id, {
+      read: true,
+      repliedAt: now,
+      lastReplyText: bodyWithSignature,
+      updatedAt: now,
+    });
+
+    await logActivity(ctx, {
+      action: "updated",
+      entityType: "inboxMessages",
+      entityId: args.id,
+      label: `Réponse: ${subject}`,
+      href: "/admin/messages",
+    });
+
+    return { ok: true as const };
   },
 });
 
@@ -356,31 +415,31 @@ export const processInbound = internalAction({
       return null;
     }
 
-    const forwardText = [
-      `Message recu sur ${HELLO_ADDRESS}`,
-      `De: ${fromEmail}`,
-      `A: ${toEmails.join(", ")}`,
-      `Sujet: ${message.subject}`,
-      ``,
-      message.text ?? "(pas de texte brut)",
-    ].join("\n");
+    const originalBody =
+      message.text?.trim() ||
+      (message.html
+        ? "(contenu HTML reçu, voir la version texte si disponible)"
+        : "(pas de texte brut)");
 
-    const forwardHtml = `
-      <p><strong>Message recu sur ${HELLO_ADDRESS}</strong></p>
-      <p><strong>De:</strong> ${escapeHtml(fromEmail)}<br/>
-      <strong>A:</strong> ${escapeHtml(toEmails.join(", "))}<br/>
-      <strong>Sujet:</strong> ${escapeHtml(message.subject)}</p>
-      <hr/>
-      ${message.html ?? `<pre>${escapeHtml(message.text ?? "")}</pre>`}
-    `.trim();
+    const forward = await ctx.runQuery(internal.emailTemplates.renderInternal, {
+      key: "inbound_forward",
+      locale: "fr",
+      vars: {
+        email: fromEmail,
+        to: toEmails.join(", "),
+        subject: message.subject,
+        message: originalBody,
+        hello: HELLO_ADDRESS,
+      },
+    });
 
     await resend.sendEmail(ctx, {
       from: HELLO_FROM,
       to: FORWARD_ADDRESS,
       replyTo: [fromEmail],
-      subject: `[hello] ${message.subject}`,
-      text: forwardText,
-      html: forwardHtml,
+      subject: forward.subject,
+      text: forward.text,
+      html: forward.html,
       idempotencyKey: `inbound-forward:${args.resendEmailId}`,
     });
 

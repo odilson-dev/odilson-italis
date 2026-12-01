@@ -209,12 +209,30 @@ export default defineSchema({
     locale: v.optional(v.union(v.literal("en"), v.literal("fr"))),
     read: v.boolean(),
     forwarded: v.boolean(),
+    repliedAt: v.optional(v.number()),
+    lastReplyText: v.optional(v.string()),
     receivedAt: v.number(),
     updatedAt: v.number(),
   })
     .index("by_receivedAt", ["receivedAt"])
     .index("by_resendEmailId", ["resendEmailId"])
     .index("by_fromEmail_and_receivedAt", ["fromEmail", "receivedAt"]),
+
+  /** Editable transactional email templates (FR/EN). */
+  emailTemplates: defineTable({
+    key: v.union(
+      v.literal("contact_auto_reply"),
+      v.literal("contact_admin_notify"),
+      v.literal("inbound_forward"),
+      v.literal("reply_signature"),
+    ),
+    label: v.string(),
+    description: v.string(),
+    /** Subject may be empty for signature-only templates. */
+    subject: vLocalizedString,
+    body: vLocalizedString,
+    updatedAt: v.number(),
+  }).index("by_key", ["key"]),
 
   adminActivity: defineTable({
     action: v.string(), // created|updated|deleted|seeded|reordered|received

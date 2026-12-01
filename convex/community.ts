@@ -4,25 +4,11 @@ import type { Doc } from "./_generated/dataModel";
 import { v } from "convex/values";
 import { requireAdmin } from "./lib/auth";
 import { logActivity } from "./lib/activity";
-import { vLocalizedString, vLocalizedStringList } from "./lib/i18n";
+import { vLocalizedString } from "./lib/i18n";
 import {
   deleteStorageIfReplaced,
   resolveStorageOrUrl,
 } from "./lib/media";
-
-const highlightFields = {
-  slug: v.string(),
-  title: vLocalizedString,
-  subtitle: vLocalizedString,
-  organization: vLocalizedString,
-  organizationUrl: v.string(),
-  memberSince: vLocalizedString,
-  location: vLocalizedString,
-  description: vLocalizedStringList,
-  githubUsername: v.string(),
-  githubUrl: v.string(),
-  published: v.boolean(),
-};
 
 const photoFields = {
   alt: vLocalizedString,
@@ -109,27 +95,6 @@ export const getPhoto = query({
     const photo = await ctx.db.get(id);
     if (!photo) return null;
     return await withPhotoMedia(ctx, photo);
-  },
-});
-
-export const upsertHighlight = mutation({
-  args: highlightFields,
-  returns: v.id("communityHighlight"),
-  handler: async (ctx, args) => {
-    await requireAdmin(ctx);
-    const existing = await ctx.db
-      .query("communityHighlight")
-      .withIndex("by_key", (q) => q.eq("key", "default"))
-      .unique();
-    if (existing) {
-      await ctx.db.patch(existing._id, { ...args, updatedAt: Date.now() });
-      return existing._id;
-    }
-    return await ctx.db.insert("communityHighlight", {
-      key: "default",
-      ...args,
-      updatedAt: Date.now(),
-    });
   },
 });
 

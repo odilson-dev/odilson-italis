@@ -121,6 +121,11 @@ const modules = [
     href: "/admin/galery",
   },
   {
+    title: "Emails",
+    description: "Modèles automatiques et signature des réponses.",
+    href: "/admin/emails",
+  },
+  {
     title: "Paramètres",
     description: "Identité, contact, images et réseaux sociaux.",
     href: "/admin/settings",
@@ -475,7 +480,7 @@ export default function DashboardOverview() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-lg border p-3">
+            <div className="bg-muted/60 rounded-lg p-3">
               <p className="text-muted-foreground text-xs font-semibold uppercase">
                 Pages vues
               </p>
@@ -483,7 +488,7 @@ export default function DashboardOverview() {
                 {data.visits.pageviews30d}
               </p>
             </div>
-            <div className="rounded-lg border p-3">
+            <div className="bg-muted/60 rounded-lg p-3">
               <p className="text-muted-foreground text-xs font-semibold uppercase">
                 Sessions
               </p>
@@ -491,7 +496,7 @@ export default function DashboardOverview() {
                 {data.visits.sessions30d}
               </p>
             </div>
-            <div className="rounded-lg border p-3">
+            <div className="bg-muted/60 rounded-lg p-3">
               <p className="text-muted-foreground text-xs font-semibold uppercase">
                 Appareils
               </p>

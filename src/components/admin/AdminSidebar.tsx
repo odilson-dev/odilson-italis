@@ -7,6 +7,7 @@ import {
   FolderKanban,
   Inbox,
   LayoutDashboard,
+  Mail,
   MessageSquareQuote,
   Settings,
   Sparkles,
@@ -20,6 +21,7 @@ import { usePathname } from "next/navigation";
 const navItems = [
   { href: "/admin", label: "Tableau de bord", icon: LayoutDashboard, exact: true },
   { href: "/admin/messages", label: "Messages", icon: Inbox },
+  { href: "/admin/emails", label: "Emails", icon: Mail },
   { href: "/admin/hero", label: "Hero", icon: Sparkles },
   { href: "/admin/about", label: "À propos", icon: UserRound },
   { href: "/admin/stats", label: "Statistiques", icon: BarChart3 },

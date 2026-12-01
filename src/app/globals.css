@@ -1580,6 +1580,46 @@ body:has(.admin-shell) {
   background: #fff;
 }
 
+.admin-inbox-last-reply {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--admin-border);
+}
+
+.admin-inbox-last-reply pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 0.5rem 0 0;
+  font-family: inherit;
+  line-height: 1.5;
+}
+
+.admin-inbox-reply {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--admin-border);
+}
+
+.admin-inbox-reply textarea {
+  min-height: 8rem;
+}
+
+.admin-email-locale-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+@media (max-width: 900px) {
+  .admin-email-locale-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .admin-inline-actions {
   display: flex;
   flex-wrap: wrap;

@@ -3,25 +3,12 @@ import type { MutationCtx, QueryCtx } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
 import { v } from "convex/values";
 import { requireAdmin } from "./lib/auth";
-import { vLocalizedString, vLocalizedStringList } from "./lib/i18n";
+import { logActivity } from "./lib/activity";
+import { vLocalizedString } from "./lib/i18n";
 import {
   deleteStorageIfReplaced,
   resolveStorageOrUrl,
 } from "./lib/media";
-
-const highlightFields = {
-  slug: v.string(),
-  title: vLocalizedString,
-  subtitle: vLocalizedString,
-  organization: vLocalizedString,
-  organizationUrl: v.string(),
-  memberSince: vLocalizedString,
-  location: vLocalizedString,
-  description: vLocalizedStringList,
-  githubUsername: v.string(),
-  githubUrl: v.string(),
-  published: v.boolean(),
-};
 
 const photoFields = {
   alt: vLocalizedString,
@@ -111,27 +98,6 @@ export const getPhoto = query({
   },
 });
 
-export const upsertHighlight = mutation({
-  args: highlightFields,
-  returns: v.id("communityHighlight"),
-  handler: async (ctx, args) => {
-    await requireAdmin(ctx);
-    const existing = await ctx.db
-      .query("communityHighlight")
-      .withIndex("by_key", (q) => q.eq("key", "default"))
-      .unique();
-    if (existing) {
-      await ctx.db.patch(existing._id, { ...args, updatedAt: Date.now() });
-      return existing._id;
-    }
-    return await ctx.db.insert("communityHighlight", {
-      key: "default",
-      ...args,
-      updatedAt: Date.now(),
-    });
-  },
-});
-
 export const createPhoto = mutation({
   args: photoFields,
   returns: v.id("communityPhotos"),
@@ -145,10 +111,18 @@ export const createPhoto = mutation({
         }
       }
     }
-    return await ctx.db.insert("communityPhotos", {
+    const id = await ctx.db.insert("communityPhotos", {
       ...args,
       updatedAt: Date.now(),
     });
+    await logActivity(ctx, {
+      action: "created",
+      entityType: "communityPhotos",
+      entityId: id,
+      label: args.caption.fr || args.caption.en || "Photo",
+      href: `/admin/galery/photos/${id}`,
+    });
+    return id;
   },
 });
 
@@ -176,6 +150,13 @@ export const updatePhoto = mutation({
       args.imageStorageId,
     );
     await ctx.db.patch(id, { ...args, updatedAt: Date.now() });
+    await logActivity(ctx, {
+      action: "updated",
+      entityType: "communityPhotos",
+      entityId: id,
+      label: args.caption.fr || args.caption.en || "Photo",
+      href: `/admin/galery/photos/${id}`,
+    });
     return null;
   },
 });
@@ -191,6 +172,13 @@ export const removePhoto = mutation({
       await ctx.storage.delete(existing.imageStorageId);
     }
     await ctx.db.delete(id);
+    await logActivity(ctx, {
+      action: "deleted",
+      entityType: "communityPhotos",
+      entityId: id,
+      label: existing.caption.fr || existing.caption.en || "Photo",
+      href: "/admin/galery",
+    });
     return null;
   },
 });
@@ -205,10 +193,15 @@ export const reorderPhotos = mutation({
       if (!existing) continue;
       await ctx.db.patch(orderedIds[i], { order: i, updatedAt: Date.now() });
     }
+    await logActivity(ctx, {
+      action: "reordered",
+      entityType: "communityPhotos",
+      label: "Photos reordonnees",
+      href: "/admin/galery",
+    });
     return null;
   },
 });
-
 export const seedFromLocales = mutation({
   args: {},
   returns: v.object({
@@ -360,6 +353,14 @@ export const seedFromLocales = mutation({
       }
     }
 
+    if (highlight || photos > 0) {
+      await logActivity(ctx, {
+        action: "seeded",
+        entityType: "communityPhotos",
+        label: `Galerie: ${photos} photos importees`,
+        href: "/admin/galery",
+      });
+    }
     return { highlight, photos, skipped: false };
   },
 });

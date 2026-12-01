@@ -12,9 +12,25 @@ type ResendWebhookEvent = {
     email_id?: string;
     from?: string;
     to?: string[];
+    cc?: string[];
+    bcc?: string[];
+    received_for?: string[];
     subject?: string;
   };
 };
+
+function uniqueAddresses(values: Array<string | undefined>): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const value of values) {
+    if (!value) continue;
+    const trimmed = value.trim();
+    if (!trimmed || seen.has(trimmed)) continue;
+    seen.add(trimmed);
+    out.push(trimmed);
+  }
+  return out;
+}
 
 http.route({
   path: "/resend-webhook",
@@ -33,13 +49,23 @@ http.route({
     let event: ResendWebhookEvent;
     try {
       const webhook = new Webhook(secret);
-      event = webhook.verify(raw, {
+      // Svix 1.x returns the parsed payload. Keep JSON.parse as a fallback
+      // in case a future major stops returning it (as Svix 2.x does).
+      const verified = webhook.verify(raw, {
         "svix-id": svixId,
         "svix-timestamp": svixTimestamp,
         "svix-signature": svixSignature,
-      }) as unknown as ResendWebhookEvent;
+      }) as unknown;
+      event =
+        verified && typeof verified === "object"
+          ? (verified as ResendWebhookEvent)
+          : (JSON.parse(raw) as ResendWebhookEvent);
     } catch {
       return new Response("Invalid signature", { status: 400 });
+    }
+
+    if (!event || typeof event.type !== "string") {
+      return new Response("Invalid payload", { status: 400 });
     }
 
     if (event.type === "email.received") {
@@ -48,14 +74,21 @@ http.route({
         return new Response("Missing email_id", { status: 400 });
       }
 
+      const to = uniqueAddresses([
+        ...(event.data?.to ?? []),
+        ...(event.data?.cc ?? []),
+        ...(event.data?.bcc ?? []),
+        ...(event.data?.received_for ?? []),
+      ]);
+
       await ctx.runAction(internal.emails.processInbound, {
         resendEmailId: emailId,
         from: event.data?.from ?? "",
-        to: event.data?.to ?? [],
+        to,
         subject: event.data?.subject,
       });
 
-      return new Response(null, { status: 201 });
+      return new Response(null, { status: 200 });
     }
 
     // Delivery / engagement events for outbound mail

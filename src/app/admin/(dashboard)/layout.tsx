@@ -1,6 +1,5 @@
-import AdminSidebar from "@/components/admin/AdminSidebar";
+import AdminDashboardShell from "@/components/admin/AdminDashboardShell";
 import { AdminThemeProvider } from "@/components/admin/AdminTheme";
-import AdminTopBar from "@/components/admin/AdminTopBar";
 
 export default function AdminDashboardLayout({
   children,
@@ -9,11 +8,7 @@ export default function AdminDashboardLayout({
 }) {
   return (
     <AdminThemeProvider className="admin-shell">
-      <AdminSidebar />
-      <div className="admin-main">
-        <AdminTopBar />
-        <div className="admin-content">{children}</div>
-      </div>
+      <AdminDashboardShell>{children}</AdminDashboardShell>
     </AdminThemeProvider>
   );
 }

@@ -3,6 +3,7 @@ import type { MutationCtx, QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { v } from "convex/values";
 import { requireAdmin } from "./lib/auth";
+import { logActivity } from "./lib/activity";
 import { vLocalizedString } from "./lib/i18n";
 import {
   deleteStorageIfReplaced,
@@ -144,10 +145,18 @@ export const create = mutation({
   handler: async (ctx, args) => {
     await requireAdmin(ctx);
     await assertSlugAvailable(ctx, args.slug);
-    return await ctx.db.insert("certifications", {
+    const id = await ctx.db.insert("certifications", {
       ...args,
       updatedAt: Date.now(),
     });
+    await logActivity(ctx, {
+      action: "created",
+      entityType: "certifications",
+      entityId: id,
+      label: args.title.fr || args.title.en || args.slug,
+      href: `/admin/certifications/${id}`,
+    });
+    return id;
   },
 });
 
@@ -173,6 +182,13 @@ export const update = mutation({
       ...args,
       updatedAt: Date.now(),
     });
+    await logActivity(ctx, {
+      action: "updated",
+      entityType: "certifications",
+      entityId: id,
+      label: args.title.fr || args.title.en || args.slug,
+      href: `/admin/certifications/${id}`,
+    });
     return null;
   },
 });
@@ -190,6 +206,13 @@ export const remove = mutation({
       await ctx.storage.delete(existing.imageStorageId);
     }
     await ctx.db.delete(id);
+    await logActivity(ctx, {
+      action: "deleted",
+      entityType: "certifications",
+      entityId: id,
+      label: existing.title.fr || existing.title.en || existing.slug,
+      href: "/admin/certifications",
+    });
     return null;
   },
 });
@@ -207,6 +230,12 @@ export const reorder = mutation({
       if (!existing) continue;
       await ctx.db.patch(id, { order: i, updatedAt: Date.now() });
     }
+    await logActivity(ctx, {
+      action: "reordered",
+      entityType: "certifications",
+      label: "Certifications reordonnees",
+      href: "/admin/certifications",
+    });
     return null;
   },
 });
@@ -239,6 +268,12 @@ export const seedFromLocales = mutation({
       });
     }
 
+    await logActivity(ctx, {
+      action: "seeded",
+      entityType: "certifications",
+      label: `${seedData.length} certifications importees`,
+      href: "/admin/certifications",
+    });
     return { inserted: seedData.length, skipped: false };
   },
 });

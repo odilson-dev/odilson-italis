@@ -23,7 +23,7 @@ export default function EditExperiencePage({
   if (experience === null) {
     return (
       <div className="admin-card">
-        <p className="admin-card-copy">Experience introuvable.</p>
+        <p className="admin-card-copy">Expérience introuvable.</p>
         <div className="admin-card-actions">
           <Link href="/admin/experience" className="admin-btn-primary">
             Retour
@@ -40,9 +40,9 @@ export default function EditExperiencePage({
           href="/admin/experience"
           className="text-sm font-medium text-[var(--admin-muted)] underline-offset-2 hover:underline"
         >
-          Retour aux experiences
+          Retour aux expériences
         </Link>
-        <h2 className="mt-2 admin-card-title">Modifier l&apos;experience</h2>
+        <h2 className="mt-2 admin-card-title">Modifier l&apos;expérience</h2>
       </div>
       <ExperienceForm
         mode="edit"

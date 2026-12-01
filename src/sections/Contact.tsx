@@ -114,7 +114,7 @@ const Contact = () => {
                   />
                 </div>
 
-                <button type="submit" disabled={loading}>
+                <button type="submit" disabled={loading} data-cta="contact_submit">
                   <div
                     className={`cta-button group ${
                       loading ? "opacity-50 cursor-not-allowed" : ""

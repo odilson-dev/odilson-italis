@@ -3,6 +3,7 @@
 import { useAuthActions } from "@convex-dev/auth/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { adminToastError, adminToastSuccess } from "@/lib/adminToast";
 
 export default function SignOutButton() {
   const { signOut } = useAuthActions();
@@ -18,14 +19,22 @@ export default function SignOutButton() {
         setPending(true);
         try {
           await signOut();
+          adminToastSuccess("Déconnexion réussie.");
           router.replace("/admin/login");
           router.refresh();
+        } catch (err) {
+          adminToastError(err, "Échec de la déconnexion.");
         } finally {
           setPending(false);
         }
       }}
     >
-      {pending ? "Deconnexion..." : "Se deconnecter"}
+      <span className="admin-signout-full">
+        {pending ? "Déconnexion..." : "Se déconnecter"}
+      </span>
+      <span className="admin-signout-short">
+        {pending ? "…" : "Quitter"}
+      </span>
     </button>
   );
 }

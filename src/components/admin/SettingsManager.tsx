@@ -4,7 +4,10 @@ import { useMutation, useQuery } from "convex/react";
 import { useEffect, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
+import { adminToastError, adminToastSuccess } from "@/lib/adminToast";
+import ChangePasswordForm from "./ChangePasswordForm";
 import ImageUploadField from "./ImageUploadField";
+import RecoveryEmailCard from "./RecoveryEmailCard";
 
 export default function SettingsManager() {
   const settings = useQuery(api.settings.get);
@@ -16,8 +19,6 @@ export default function SettingsManager() {
   const removeSocial = useMutation(api.settings.removeSocial);
 
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
   const [form, setForm] = useState({
     displayName: "",
@@ -64,9 +65,9 @@ export default function SettingsManager() {
     <div className="admin-stack">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="admin-card-title">Parametres</h2>
+          <h2 className="admin-card-title">Paramètres</h2>
           <p className="admin-card-copy">
-            Identite du site, contact, images et reseaux sociaux.
+            Identité du site, contact, images et réseaux sociaux.
           </p>
         </div>
         {needsSeed ? (
@@ -76,44 +77,33 @@ export default function SettingsManager() {
             disabled={busy}
             onClick={async () => {
               setBusy(true);
-              setError(null);
-              setMessage(null);
               try {
                 const result = await seedFromLocales({});
-                setMessage(
+                adminToastSuccess(
                   result.skipped
-                    ? "Les parametres existent deja."
-                    : "Parametres importes.",
+                    ? "Les paramètres existent déjà."
+                    : "Paramètres importés.",
                 );
               } catch (err) {
-                setError(
-                  err instanceof Error ? err.message : "Echec de l'import.",
-                );
+                adminToastError(err, "Échec de l'import.");
               } finally {
                 setBusy(false);
               }
             }}
           >
-            Importer les parametres actuels
+            Importer les paramètres actuels
           </button>
         ) : null}
       </div>
 
-      {message ? (
-        <p className="text-sm text-[var(--admin-muted)]">{message}</p>
-      ) : null}
-      {error ? (
-        <p role="alert" className="text-sm font-medium text-red-600">
-          {error}
-        </p>
-      ) : null}
+      <RecoveryEmailCard />
+      <ChangePasswordForm />
 
       <form
         className="admin-form admin-card admin-stack"
         onSubmit={async (event) => {
           event.preventDefault();
           setBusy(true);
-          setError(null);
           try {
             await upsert({
               displayName: form.displayName.trim(),
@@ -127,22 +117,18 @@ export default function SettingsManager() {
               contactImageStorageId: form.contactImageStorageId ?? undefined,
               contactImageUrl: form.contactImageUrl ?? undefined,
             });
-            setMessage("Parametres enregistres.");
+            adminToastSuccess("Paramètres enregistrés.");
           } catch (err) {
-            setError(
-              err instanceof Error
-                ? err.message
-                : "Echec de l'enregistrement.",
-            );
+            adminToastError(err, "Échec de l'enregistrement.");
           } finally {
             setBusy(false);
           }
         }}
       >
-        <h3 className="admin-card-title">Identite</h3>
+        <h3 className="admin-card-title">Identité</h3>
         <div className="grid gap-5 md:grid-cols-2">
           <div>
-            <label htmlFor="displayName">Nom affiche</label>
+            <label htmlFor="displayName">Nom affiché</label>
             <input
               id="displayName"
               value={form.displayName}
@@ -157,7 +143,7 @@ export default function SettingsManager() {
             />
           </div>
           <div>
-            <label htmlFor="legalName">Nom legal (copyright)</label>
+            <label htmlFor="legalName">Nom légal (copyright)</label>
             <input
               id="legalName"
               value={form.legalName}
@@ -171,7 +157,7 @@ export default function SettingsManager() {
         </div>
         <div className="grid gap-5 md:grid-cols-2">
           <div>
-            <label htmlFor="roleEn">Role (EN)</label>
+            <label htmlFor="roleEn">Rôle (EN)</label>
             <input
               id="roleEn"
               value={form.roleEn}
@@ -183,7 +169,7 @@ export default function SettingsManager() {
             />
           </div>
           <div>
-            <label htmlFor="roleFr">Role (FR)</label>
+            <label htmlFor="roleFr">Rôle (FR)</label>
             <input
               id="roleFr"
               value={form.roleFr}
@@ -274,20 +260,19 @@ export default function SettingsManager() {
         />
 
         <button type="submit" className="admin-btn-primary" disabled={busy}>
-          Enregistrer les parametres
+          Enregistrer les paramètres
         </button>
       </form>
 
       <section className="admin-card admin-stack">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="admin-card-title">Reseaux sociaux</h3>
+          <h3 className="admin-card-title">Réseaux sociaux</h3>
           <button
             type="button"
             className="admin-btn-ghost"
             disabled={busy}
             onClick={async () => {
               setBusy(true);
-              setError(null);
               try {
                 await createSocial({
                   key: `custom-${Date.now()}`,
@@ -296,11 +281,9 @@ export default function SettingsManager() {
                   order: socials.length,
                   published: true,
                 });
-                setMessage("Lien social ajoute.");
+                adminToastSuccess("Lien social ajouté.");
               } catch (err) {
-                setError(
-                  err instanceof Error ? err.message : "Ajout impossible.",
-                );
+                adminToastError(err, "Ajout impossible.");
               } finally {
                 setBusy(false);
               }
@@ -319,16 +302,11 @@ export default function SettingsManager() {
             disabled={busy}
             onSave={async (payload) => {
               setBusy(true);
-              setError(null);
               try {
                 await updateSocial(payload);
-                setMessage("Lien social enregistre.");
+                adminToastSuccess("Lien social enregistré.");
               } catch (err) {
-                setError(
-                  err instanceof Error
-                    ? err.message
-                    : "Echec de l'enregistrement.",
-                );
+                adminToastError(err, "Échec de l'enregistrement.");
               } finally {
                 setBusy(false);
               }
@@ -336,16 +314,11 @@ export default function SettingsManager() {
             onRemove={async () => {
               if (!window.confirm(`Supprimer « ${link.label} » ?`)) return;
               setBusy(true);
-              setError(null);
               try {
                 await removeSocial({ id: link._id });
-                setMessage("Lien social supprime.");
+                adminToastSuccess("Lien social supprimé.");
               } catch (err) {
-                setError(
-                  err instanceof Error
-                    ? err.message
-                    : "Suppression impossible.",
-                );
+                adminToastError(err, "Suppression impossible.");
               } finally {
                 setBusy(false);
               }
@@ -392,7 +365,7 @@ function SocialRow({
     <div className="admin-form rounded-xl border border-[var(--admin-border)] p-4 admin-stack">
       <div className="grid gap-5 md:grid-cols-2">
         <div>
-          <label htmlFor={`key-${link._id}`}>Cle icone</label>
+          <label htmlFor={`key-${link._id}`}>Clé icône</label>
           <input
             id={`key-${link._id}`}
             value={key}
@@ -440,7 +413,7 @@ function SocialRow({
             disabled={disabled}
             className="!w-auto"
           />
-          <span>Publie</span>
+          <span>Publié</span>
         </label>
       </div>
       <div className="flex flex-wrap gap-2">

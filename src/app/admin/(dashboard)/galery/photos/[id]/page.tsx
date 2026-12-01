@@ -7,7 +7,7 @@ import CommunityPhotoForm from "@/components/admin/CommunityPhotoForm";
 import { api } from "../../../../../../../convex/_generated/api";
 import type { Id } from "../../../../../../../convex/_generated/dataModel";
 
-export default function EditCommunityPhotoPage({
+export default function EditGalleryPhotoPage({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -25,7 +25,7 @@ export default function EditCommunityPhotoPage({
       <div className="admin-card">
         <p className="admin-card-copy">Photo introuvable.</p>
         <div className="admin-card-actions">
-          <Link href="/admin/community" className="admin-btn-primary">
+          <Link href="/admin/galery" className="admin-btn-primary">
             Retour
           </Link>
         </div>
@@ -37,10 +37,10 @@ export default function EditCommunityPhotoPage({
     <div className="admin-stack">
       <div>
         <Link
-          href="/admin/community"
+          href="/admin/galery"
           className="text-sm font-medium text-[var(--admin-muted)] underline-offset-2 hover:underline"
         >
-          Retour a la communaute
+          Retour à la galerie
         </Link>
         <h2 className="mt-2 admin-card-title">Modifier la photo</h2>
       </div>

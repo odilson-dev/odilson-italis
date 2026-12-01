@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import SettingsManager from "@/components/admin/SettingsManager";
 
 export const metadata: Metadata = {
-  title: "Parametres | Admin",
+  title: "Paramètres | Admin",
   robots: { index: false, follow: false },
 };
 

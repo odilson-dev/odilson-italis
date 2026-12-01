@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
+import { adminToastError, adminToastSuccess } from "@/lib/adminToast";
 import { uploadImage } from "@/lib/uploadImage";
 
 type ImageUploadFieldProps = {
@@ -29,7 +30,6 @@ export default function ImageUploadField({
   const generateUploadUrl = useMutation(api.files.generateUploadUrl);
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   return (
     <div>
@@ -68,7 +68,7 @@ export default function ImageUploadField({
           disabled={disabled || uploading}
           onClick={() => inputRef.current?.click()}
         >
-          {uploading ? "Televersement..." : "Choisir une image"}
+          {uploading ? "Téléversement..." : "Choisir une image"}
         </button>
         {storageId || previewUrl ? (
           <button
@@ -99,7 +99,6 @@ export default function ImageUploadField({
           event.target.value = "";
           if (!file) return;
 
-          setError(null);
           setUploading(true);
           try {
             const nextId = await uploadImage(
@@ -112,19 +111,14 @@ export default function ImageUploadField({
               previewUrl: localPreview,
               clearStaticUrl: true,
             });
-          } catch {
-            setError("Impossible de televerser l'image.");
+            adminToastSuccess("Image téléversée.");
+          } catch (err) {
+            adminToastError(err, "Impossible de téléverser l'image.");
           } finally {
             setUploading(false);
           }
         }}
       />
-
-      {error ? (
-        <p role="alert" className="mt-2 text-sm font-medium text-red-600">
-          {error}
-        </p>
-      ) : null}
     </div>
   );
 }

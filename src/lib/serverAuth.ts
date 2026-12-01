@@ -8,6 +8,7 @@ export const auth = setupConvexAuthServer({
   signIn: [
     api.auth.signUpWithUsernamePassword,
     api.auth.signInWithUsernamePassword,
+    api.auth.completePasswordRecovery,
   ],
   cookieOptions: { secure: process.env.NODE_ENV === "production" },
 });

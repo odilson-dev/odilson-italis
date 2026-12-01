@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import InboxManager from "@/components/admin/InboxManager";
 
 export const metadata: Metadata = {
@@ -7,5 +8,9 @@ export const metadata: Metadata = {
 };
 
 export default function AdminMessagesPage() {
-  return <InboxManager />;
+  return (
+    <Suspense fallback={<p className="admin-muted">Chargement…</p>}>
+      <InboxManager variant="contact_form" />
+    </Suspense>
+  );
 }

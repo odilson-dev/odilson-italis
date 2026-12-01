@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
+import { adminToastError, adminToastSuccess } from "@/lib/adminToast";
 import ImageUploadField from "./ImageUploadField";
 
 export type CommunityPhotoFormValues = {
@@ -34,7 +35,6 @@ export default function CommunityPhotoForm({
   const updatePhoto = useMutation(api.community.updatePhoto);
   const [values, setValues] = useState(initial);
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const setField = <K extends keyof CommunityPhotoFormValues>(
     key: K,
@@ -46,7 +46,6 @@ export default function CommunityPhotoForm({
       className="admin-form admin-stack"
       onSubmit={async (event) => {
         event.preventDefault();
-        setError(null);
         setPending(true);
         const payload = {
           alt: { en: values.altEn.trim(), fr: values.altFr.trim() },
@@ -63,14 +62,11 @@ export default function CommunityPhotoForm({
         try {
           if (mode === "create") await createPhoto(payload);
           else if (photoId) await updatePhoto({ id: photoId, ...payload });
-          router.push("/admin/community");
+          adminToastSuccess("Photo enregistrée.");
+          router.push("/admin/galery");
           router.refresh();
         } catch (err) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Impossible d'enregistrer la photo.",
-          );
+          adminToastError(err, "Impossible d'enregistrer la photo.");
         } finally {
           setPending(false);
         }
@@ -155,7 +151,7 @@ export default function CommunityPhotoForm({
             disabled={pending}
             className="!w-auto"
           />
-          <span>Publiee sur le site</span>
+          <span>Publiée sur le site</span>
         </label>
       </div>
 
@@ -176,12 +172,6 @@ export default function CommunityPhotoForm({
         />
       </div>
 
-      {error ? (
-        <p role="alert" className="text-sm font-medium text-red-600">
-          {error}
-        </p>
-      ) : null}
-
       <div className="flex flex-wrap gap-2">
         <button type="submit" className="admin-btn-primary" disabled={pending}>
           {pending
@@ -194,7 +184,7 @@ export default function CommunityPhotoForm({
           type="button"
           className="admin-btn-ghost"
           disabled={pending}
-          onClick={() => router.push("/admin/community")}
+          onClick={() => router.push("/admin/galery")}
         >
           Annuler
         </button>

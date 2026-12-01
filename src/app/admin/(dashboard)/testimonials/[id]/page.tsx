@@ -23,7 +23,7 @@ export default function EditTestimonialPage({
   if (testimonial === null) {
     return (
       <div className="admin-card">
-        <p className="admin-card-copy">Temoignage introuvable.</p>
+        <p className="admin-card-copy">Témoignage introuvable.</p>
         <div className="admin-card-actions">
           <Link href="/admin/testimonials" className="admin-btn-primary">
             Retour
@@ -40,9 +40,9 @@ export default function EditTestimonialPage({
           href="/admin/testimonials"
           className="text-sm font-medium text-[var(--admin-muted)] underline-offset-2 hover:underline"
         >
-          Retour aux temoignages
+          Retour aux témoignages
         </Link>
-        <h2 className="mt-2 admin-card-title">Modifier le temoignage</h2>
+        <h2 className="mt-2 admin-card-title">Modifier le témoignage</h2>
       </div>
       <TestimonialForm
         mode="edit"

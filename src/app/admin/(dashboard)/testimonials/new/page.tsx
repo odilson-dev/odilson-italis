@@ -3,7 +3,7 @@ import Link from "next/link";
 import TestimonialForm from "@/components/admin/TestimonialForm";
 
 export const metadata: Metadata = {
-  title: "Nouveau temoignage | Admin",
+  title: "Nouveau témoignage | Admin",
   robots: { index: false, follow: false },
 };
 
@@ -15,9 +15,9 @@ export default function NewTestimonialPage() {
           href="/admin/testimonials"
           className="text-sm font-medium text-[var(--admin-muted)] underline-offset-2 hover:underline"
         >
-          Retour aux temoignages
+          Retour aux témoignages
         </Link>
-        <h2 className="mt-2 admin-card-title">Nouveau temoignage</h2>
+        <h2 className="mt-2 admin-card-title">Nouveau témoignage</h2>
       </div>
       <TestimonialForm
         mode="create"

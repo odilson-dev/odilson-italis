@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import TestimonialsList from "@/components/admin/TestimonialsList";
 
 export const metadata: Metadata = {
-  title: "Temoignages | Admin",
+  title: "Témoignages | Admin",
   robots: { index: false, follow: false },
 };
 

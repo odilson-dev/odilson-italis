@@ -3,9 +3,12 @@
 import { useSignInWithUsernamePassword } from "@convex-dev/auth/methods/username-password/react";
 import { useSignUpWithUsernamePassword } from "@convex-dev/auth/methods/username-password/react";
 import { useQuery } from "convex/react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 import { api } from "../../../convex/_generated/api";
+import { adminToastSuccess } from "@/lib/adminToast";
 
 function mapAuthError(error: string): string {
   switch (error) {
@@ -13,7 +16,7 @@ function mapAuthError(error: string): string {
     case "USER_NOT_FOUND":
       return "Identifiant ou mot de passe incorrect.";
     case "USERNAME_TAKEN":
-      return "Ce nom d'utilisateur est deja pris.";
+      return "Ce nom d'utilisateur est déjà pris.";
     case "USERNAME_TOO_SHORT":
       return "Nom d'utilisateur trop court.";
     case "USERNAME_TOO_LONG":
@@ -21,7 +24,7 @@ function mapAuthError(error: string): string {
     case "USERNAME_HAS_SURROUNDING_WHITESPACE":
       return "Le nom d'utilisateur ne doit pas commencer ou finir par un espace.";
     case "USERNAME_HAS_INVALID_CHARACTERS":
-      return "Le nom d'utilisateur contient des caracteres non autorises.";
+      return "Le nom d'utilisateur contient des caractères non autorisés.";
     case "PASSWORD_TOO_SHORT":
       return "Mot de passe trop court.";
     case "PASSWORD_TOO_LONG":
@@ -31,9 +34,9 @@ function mapAuthError(error: string): string {
     case "PASSWORD_TOO_COMMON":
       return "Ce mot de passe est trop courant. Choisissez-en un autre.";
     case "RATE_LIMITED":
-      return "Trop de tentatives. Reessayez dans un instant.";
+      return "Trop de tentatives. Réessayez dans un instant.";
     default:
-      return "Une erreur est survenue. Reessayez.";
+      return "Une erreur est survenue. Réessayez.";
   }
 }
 
@@ -48,7 +51,6 @@ export default function LoginForm() {
   const [signupPreferred, setSignupPreferred] = useState(true);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
 
   const allowSignup = hasAdmin === false;
   const pending = signInPending || signUpPending;
@@ -65,19 +67,21 @@ export default function LoginForm() {
       className="admin-form flex w-full flex-col gap-5"
       onSubmit={async (event) => {
         event.preventDefault();
-        setError(null);
 
         const result = isSignUp
           ? await signUp({ username, password })
           : await signIn({ username, password });
 
         if (result.status === "complete") {
+          adminToastSuccess(
+            isSignUp ? "Compte créé." : "Connexion réussie.",
+          );
           router.replace("/admin");
           router.refresh();
           return;
         }
 
-        setError(mapAuthError(result.userError.error));
+        toast.error(mapAuthError(result.userError.error));
       }}
     >
       {allowSignup ? (
@@ -116,21 +120,24 @@ export default function LoginForm() {
         />
       </div>
 
-      {error ? (
-        <p role="alert" className="text-sm font-medium text-red-600">
-          {error}
-        </p>
-      ) : null}
-
       <button type="submit" className="admin-btn-primary" disabled={pending}>
         {pending
           ? isSignUp
             ? "Creation..."
             : "Connexion..."
           : isSignUp
-            ? "Creer le compte admin"
+            ? "Créer le compte admin"
             : "Se connecter"}
       </button>
+
+      {!isSignUp ? (
+        <Link
+          href="/admin/forgot-password"
+          className="text-center text-sm text-[var(--admin-muted)] underline-offset-4 hover:underline"
+        >
+          Mot de passe oublié ?
+        </Link>
+      ) : null}
 
       {allowSignup ? (
         <button
@@ -138,13 +145,12 @@ export default function LoginForm() {
           className="admin-btn-ghost"
           disabled={pending}
           onClick={() => {
-            setError(null);
             setSignupPreferred((prev) => !prev);
           }}
         >
           {signupPreferred
-            ? "Deja un compte ? Se connecter"
-            : "Creer le compte administrateur"}
+            ? "Déjà un compte ? Se connecter"
+            : "Créer le compte administrateur"}
         </button>
       ) : null}
     </form>

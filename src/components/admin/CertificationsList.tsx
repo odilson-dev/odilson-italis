@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
+import { adminToastError, adminToastSuccess } from "@/lib/adminToast";
 
 export default function CertificationsList() {
   const certifications = useQuery(api.certifications.listAll);
@@ -14,8 +15,6 @@ export default function CertificationsList() {
   const reorder = useMutation(api.certifications.reorder);
 
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
   if (certifications === undefined) {
     return <p className="text-sm text-[var(--admin-muted)]">Chargement...</p>;
@@ -27,7 +26,7 @@ export default function CertificationsList() {
         <div>
           <h2 className="admin-card-title">Certifications</h2>
           <p className="admin-card-copy">
-            Gerer les certifications affichees sur le site.
+            Gérer les certifications affichées sur le site.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -38,21 +37,15 @@ export default function CertificationsList() {
               disabled={busy}
               onClick={async () => {
                 setBusy(true);
-                setError(null);
-                setMessage(null);
                 try {
                   const result = await seedFromLocales({});
-                  setMessage(
+                  adminToastSuccess(
                     result.skipped
-                      ? "Des certifications existent deja."
-                      : `${result.inserted} certifications importees.`,
+                      ? "Des certifications existent déjà."
+                      : `${result.inserted} certifications importées.`,
                   );
                 } catch (err) {
-                  setError(
-                    err instanceof Error
-                      ? err.message
-                      : "Echec de l'import.",
-                  );
+                  adminToastError(err, "Échec de l'import.");
                 } finally {
                   setBusy(false);
                 }
@@ -70,20 +63,11 @@ export default function CertificationsList() {
         </div>
       </div>
 
-      {message ? (
-        <p className="text-sm text-[var(--admin-muted)]">{message}</p>
-      ) : null}
-      {error ? (
-        <p role="alert" className="text-sm font-medium text-red-600">
-          {error}
-        </p>
-      ) : null}
-
       {certifications.length === 0 ? (
         <div className="admin-card">
           <p className="admin-card-copy">
             Aucune certification pour le moment. Importez le contenu actuel ou
-            creez une entree.
+            créez une entrée.
           </p>
         </div>
       ) : (
@@ -114,7 +98,7 @@ export default function CertificationsList() {
                           : "border border-[var(--admin-border)] text-[var(--admin-muted)]"
                       }`}
                     >
-                      {item.published ? "Publie" : "Brouillon"}
+                      {item.published ? "Publié" : "Brouillon"}
                     </span>
                     <span className="text-xs text-[var(--admin-muted)]">
                       {item.date} · ordre {item.order}
@@ -145,6 +129,9 @@ export default function CertificationsList() {
                         setBusy(true);
                         try {
                           await reorder({ orderedIds: next });
+                          adminToastSuccess("Ordre mis à jour.");
+                        } catch (err) {
+                          adminToastError(err, "Impossible de reordonner.");
                         } finally {
                           setBusy(false);
                         }
@@ -166,6 +153,9 @@ export default function CertificationsList() {
                         setBusy(true);
                         try {
                           await reorder({ orderedIds: next });
+                          adminToastSuccess("Ordre mis à jour.");
+                        } catch (err) {
+                          adminToastError(err, "Impossible de reordonner.");
                         } finally {
                           setBusy(false);
                         }
@@ -186,17 +176,13 @@ export default function CertificationsList() {
                           return;
                         }
                         setBusy(true);
-                        setError(null);
                         try {
                           await removeCertification({
                             id: item._id as Id<"certifications">,
                           });
+                          adminToastSuccess("Suppression effectuee.");
                         } catch (err) {
-                          setError(
-                            err instanceof Error
-                              ? err.message
-                              : "Suppression impossible.",
-                          );
+                          adminToastError(err, "Suppression impossible.");
                         } finally {
                           setBusy(false);
                         }

@@ -3,6 +3,7 @@ import type { MutationCtx, QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { v } from "convex/values";
 import { requireAdmin } from "./lib/auth";
+import { logActivity } from "./lib/activity";
 import { vLocalizedString, vLocalizedStringList } from "./lib/i18n";
 import {
   deleteStorageIfReplaced,
@@ -198,10 +199,18 @@ export const create = mutation({
   handler: async (ctx, args) => {
     await requireAdmin(ctx);
     await assertSlugAvailable(ctx, args.slug);
-    return await ctx.db.insert("experiences", {
+    const id = await ctx.db.insert("experiences", {
       ...args,
       updatedAt: Date.now(),
     });
+    await logActivity(ctx, {
+      action: "created",
+      entityType: "experiences",
+      entityId: id,
+      label: args.title.fr || args.title.en || args.slug,
+      href: `/admin/experience/${id}`,
+    });
+    return id;
   },
 });
 
@@ -234,6 +243,13 @@ export const update = mutation({
       ...args,
       updatedAt: Date.now(),
     });
+    await logActivity(ctx, {
+      action: "updated",
+      entityType: "experiences",
+      entityId: id,
+      label: args.title.fr || args.title.en || args.slug,
+      href: `/admin/experience/${id}`,
+    });
     return null;
   },
 });
@@ -254,6 +270,13 @@ export const remove = mutation({
       await ctx.storage.delete(existing.logoStorageId);
     }
     await ctx.db.delete(id);
+    await logActivity(ctx, {
+      action: "deleted",
+      entityType: "experiences",
+      entityId: id,
+      label: existing.title.fr || existing.title.en || existing.slug,
+      href: "/admin/experience",
+    });
     return null;
   },
 });
@@ -271,6 +294,12 @@ export const reorder = mutation({
       if (!existing) continue;
       await ctx.db.patch(id, { order: i, updatedAt: Date.now() });
     }
+    await logActivity(ctx, {
+      action: "reordered",
+      entityType: "experiences",
+      label: "Experiences reordonnees",
+      href: "/admin/experience",
+    });
     return null;
   },
 });
@@ -308,6 +337,12 @@ export const seedFromLocales = mutation({
       });
     }
 
+    await logActivity(ctx, {
+      action: "seeded",
+      entityType: "experiences",
+      label: `${seedData.length} experiences importees`,
+      href: "/admin/experience",
+    });
     return { inserted: seedData.length, skipped: false };
   },
 });

@@ -95,6 +95,7 @@ const NavBar = () => {
             href={resumeUrl}
             target="_blank"
             rel="noopener noreferrer"
+            data-cta="nav_resume"
             className="hidden lg:flex items-center gap-2 px-3 xl:px-4 py-2 rounded-lg border border-white/10 hover:bg-white/5 transition-colors duration-300"
             title={t.nav.resume}
           >
@@ -104,7 +105,11 @@ const NavBar = () => {
             </span>
           </a>
 
-          <a href="#contact" className="contact-btn group hidden sm:flex">
+          <a
+            href="#contact"
+            data-cta="nav_hire_me"
+            className="contact-btn group hidden sm:flex"
+          >
             <div className="inner">
               <span>{t.nav.hireMe}</span>
             </div>
@@ -141,6 +146,7 @@ const NavBar = () => {
               href={resumeUrl}
               target="_blank"
               rel="noopener noreferrer"
+              data-cta="nav_resume"
               className="flex items-center justify-center gap-2 px-4 py-3 rounded-lg border border-white/10"
               onClick={closeMenu}
             >
@@ -149,6 +155,7 @@ const NavBar = () => {
             </a>
             <a
               href="#contact"
+              data-cta="nav_hire_me"
               className="contact-btn group w-full"
               onClick={closeMenu}
             >

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
+import { adminToastError, adminToastSuccess } from "@/lib/adminToast";
 
 export default function TestimonialsList() {
   const testimonials = useQuery(api.testimonials.listAll);
@@ -14,8 +15,6 @@ export default function TestimonialsList() {
   const reorder = useMutation(api.testimonials.reorder);
 
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
   if (testimonials === undefined) {
     return <p className="text-sm text-[var(--admin-muted)]">Chargement...</p>;
@@ -25,9 +24,9 @@ export default function TestimonialsList() {
     <div className="admin-stack">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="admin-card-title">Temoignages</h2>
+          <h2 className="admin-card-title">Témoignages</h2>
           <p className="admin-card-copy">
-            Gerer les avis affiches dans le carrousel du site.
+            Gérer les avis affichés dans le carrousel du site.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -38,49 +37,34 @@ export default function TestimonialsList() {
               disabled={busy}
               onClick={async () => {
                 setBusy(true);
-                setError(null);
-                setMessage(null);
                 try {
                   const result = await seedFromLocales({});
-                  setMessage(
+                  adminToastSuccess(
                     result.skipped
-                      ? "Des temoignages existent deja."
-                      : `${result.inserted} temoignages importes.`,
+                      ? "Des témoignages existent déjà."
+                      : `${result.inserted} témoignages importés.`,
                   );
                 } catch (err) {
-                  setError(
-                    err instanceof Error
-                      ? err.message
-                      : "Echec de l'import.",
-                  );
+                  adminToastError(err, "Échec de l'import.");
                 } finally {
                   setBusy(false);
                 }
               }}
             >
-              Importer les temoignages actuels
+              Importer les témoignages actuels
             </button>
           ) : null}
           <Link href="/admin/testimonials/new" className="admin-btn-primary">
-            Nouveau temoignage
+            Nouveau témoignage
           </Link>
         </div>
       </div>
 
-      {message ? (
-        <p className="text-sm text-[var(--admin-muted)]">{message}</p>
-      ) : null}
-      {error ? (
-        <p role="alert" className="text-sm font-medium text-red-600">
-          {error}
-        </p>
-      ) : null}
-
       {testimonials.length === 0 ? (
         <div className="admin-card">
           <p className="admin-card-copy">
-            Aucun temoignage pour le moment. Importez le contenu actuel ou
-            creez une entree.
+            Aucun témoignage pour le moment. Importez le contenu actuel ou
+            créez une entrée.
           </p>
         </div>
       ) : (
@@ -111,7 +95,7 @@ export default function TestimonialsList() {
                           : "border border-[var(--admin-border)] text-[var(--admin-muted)]"
                       }`}
                     >
-                      {item.published ? "Publie" : "Brouillon"}
+                      {item.published ? "Publié" : "Brouillon"}
                     </span>
                     <span className="text-xs text-[var(--admin-muted)]">
                       ordre {item.order}
@@ -145,6 +129,9 @@ export default function TestimonialsList() {
                         setBusy(true);
                         try {
                           await reorder({ orderedIds: next });
+                          adminToastSuccess("Ordre mis à jour.");
+                        } catch (err) {
+                          adminToastError(err, "Impossible de reordonner.");
                         } finally {
                           setBusy(false);
                         }
@@ -166,6 +153,9 @@ export default function TestimonialsList() {
                         setBusy(true);
                         try {
                           await reorder({ orderedIds: next });
+                          adminToastSuccess("Ordre mis à jour.");
+                        } catch (err) {
+                          adminToastError(err, "Impossible de reordonner.");
                         } finally {
                           setBusy(false);
                         }
@@ -184,17 +174,13 @@ export default function TestimonialsList() {
                           return;
                         }
                         setBusy(true);
-                        setError(null);
                         try {
                           await removeTestimonial({
                             id: item._id as Id<"testimonials">,
                           });
+                          adminToastSuccess("Suppression effectuee.");
                         } catch (err) {
-                          setError(
-                            err instanceof Error
-                              ? err.message
-                              : "Suppression impossible.",
-                          );
+                          adminToastError(err, "Suppression impossible.");
                         } finally {
                           setBusy(false);
                         }

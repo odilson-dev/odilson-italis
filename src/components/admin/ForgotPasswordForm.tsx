@@ -1,0 +1,94 @@
+"use client";
+
+import { useStartPasswordRecovery } from "@convex-dev/auth/methods/email-password/react";
+import Link from "next/link";
+import { useState } from "react";
+import { toast } from "sonner";
+import { api } from "../../../convex/_generated/api";
+import { RECOVERY_EMAIL } from "../../../convex/lib/email";
+import { adminToastSuccess } from "@/lib/adminToast";
+
+function mapRecoveryError(error: string, retryAfterMs?: number): string {
+  switch (error) {
+    case "INVALID_EMAIL":
+      return "Cette adresse email n'est pas valide.";
+    case "EMAIL_NOT_FOUND":
+      return "Aucun compte n'est lié à cet email. Connectez-vous d'abord pour lier l'email de récupération dans les paramètres.";
+    case "RATE_LIMITED":
+      return retryAfterMs
+        ? `Trop de tentatives. Réessayez dans ${Math.ceil(retryAfterMs / 1000)} s.`
+        : "Trop de tentatives. Réessayez dans un instant.";
+    default:
+      return "Une erreur est survenue. Réessayez.";
+  }
+}
+
+export default function ForgotPasswordForm() {
+  const { startPasswordRecovery, pending } = useStartPasswordRecovery(api.auth);
+  const [email, setEmail] = useState(RECOVERY_EMAIL);
+  const [sentTo, setSentTo] = useState<string | null>(null);
+
+  if (sentTo !== null) {
+    return (
+      <div className="admin-stack gap-4">
+        <p className="text-sm text-[var(--admin-muted)]">
+          Un lien de réinitialisation a été envoyé à{" "}
+          <strong className="text-[var(--admin-fg)]">{sentTo}</strong>. Il expire
+          dans 10 minutes.
+        </p>
+        <p className="text-sm text-[var(--admin-muted)]">
+          Ouvrez le lien dans <strong className="text-[var(--admin-fg)]">ce
+          navigateur</strong> (celui où vous avez fait la demande).
+        </p>
+        <Link href="/admin/login" className="admin-btn-ghost text-center">
+          Retour à la connexion
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      className="admin-form flex w-full flex-col gap-5"
+      onSubmit={async (event) => {
+        event.preventDefault();
+        const result = await startPasswordRecovery({ email: email.trim() });
+        if (result.success) {
+          adminToastSuccess("Lien de réinitialisation envoyé.");
+          setSentTo(result.sentTo);
+          return;
+        }
+        toast.error(
+          mapRecoveryError(
+            result.userError.error,
+            "retryAfterMs" in result.userError
+              ? result.userError.retryAfterMs
+              : undefined,
+          ),
+        );
+      }}
+    >
+      <div>
+        <label htmlFor="recovery-email">Email de récupération</label>
+        <input
+          id="recovery-email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          required
+          disabled={pending}
+        />
+      </div>
+
+      <button type="submit" className="admin-btn-primary" disabled={pending}>
+        {pending ? "Envoi..." : "Envoyer le lien"}
+      </button>
+
+      <Link href="/admin/login" className="admin-btn-ghost text-center">
+        Retour à la connexion
+      </Link>
+    </form>
+  );
+}

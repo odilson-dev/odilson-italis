@@ -30,6 +30,13 @@ import type { DataModel } from "./dataModel.js";
 type Env = {
   readonly CONVEX_CLOUD_URL: string;
   readonly CONVEX_SITE_URL: string;
+  readonly CLOUDFLARE_API_TOKEN: string | undefined;
+  readonly CLOUDFLARE_ZONE_ID: string | undefined;
+  readonly RESEND_API_KEY: string | undefined;
+  readonly RESEND_WEBHOOK_SECRET: string | undefined;
+  readonly SENDER_EMAIL: string | undefined;
+  readonly SENDER_NAME: string | undefined;
+  readonly SITE_URL: string | undefined;
 };
 
 /**

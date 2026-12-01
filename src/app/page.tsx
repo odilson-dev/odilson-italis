@@ -1,5 +1,6 @@
 import AnimatedCounter from "@/components/AnimatedCounter";
 import NavBar from "@/components/NavBar";
+import SiteAnalytics from "@/components/SiteAnalytics";
 import About from "@/sections/About";
 import Certifications from "@/sections/Certifications";
 import Contact from "@/sections/Contact";
@@ -16,6 +17,7 @@ import Testimonials from "@/sections/Testimonials";
 export default function HomePage() {
   return (
     <>
+      <SiteAnalytics />
       <NavBar />
       <Hero />
       <About />

@@ -23,7 +23,7 @@ export default function EditSkillPage({
   if (skill === null) {
     return (
       <div className="admin-card">
-        <p className="admin-card-copy">Competence introuvable.</p>
+        <p className="admin-card-copy">Compétence introuvable.</p>
         <div className="admin-card-actions">
           <Link href="/admin/skills" className="admin-btn-primary">
             Retour
@@ -40,9 +40,9 @@ export default function EditSkillPage({
           href="/admin/skills"
           className="text-sm font-medium text-[var(--admin-muted)] underline-offset-2 hover:underline"
         >
-          Retour aux competences
+          Retour aux compétences
         </Link>
-        <h2 className="mt-2 admin-card-title">Modifier la competence</h2>
+        <h2 className="mt-2 admin-card-title">Modifier la compétence</h2>
       </div>
       <SkillForm
         mode="edit"

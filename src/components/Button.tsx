@@ -17,6 +17,8 @@ interface ButtonProps {
 const Button: React.FC<ButtonProps> = ({ text, className, id }) => {
   return (
     <a
+      href="#counter"
+      data-cta="hero_see_work"
       onClick={(e) => {
         e.preventDefault();
 

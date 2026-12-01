@@ -15,7 +15,7 @@ export default function NewAbilityPage() {
           href="/admin/skills"
           className="text-sm font-medium text-[var(--admin-muted)] underline-offset-2 hover:underline"
         >
-          Retour aux competences
+          Retour aux compétences
         </Link>
         <h2 className="mt-2 admin-card-title">Nouvel atout</h2>
       </div>

@@ -3,7 +3,7 @@ import Link from "next/link";
 import ExperienceForm from "@/components/admin/ExperienceForm";
 
 export const metadata: Metadata = {
-  title: "Nouvelle experience | Admin",
+  title: "Nouvelle expérience | Admin",
   robots: { index: false, follow: false },
 };
 
@@ -15,9 +15,9 @@ export default function NewExperiencePage() {
           href="/admin/experience"
           className="text-sm font-medium text-[var(--admin-muted)] underline-offset-2 hover:underline"
         >
-          Retour aux experiences
+          Retour aux expériences
         </Link>
-        <h2 className="mt-2 admin-card-title">Nouvelle experience</h2>
+        <h2 className="mt-2 admin-card-title">Nouvelle expérience</h2>
       </div>
       <ExperienceForm
         mode="create"

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
+import { adminToastError, adminToastSuccess } from "@/lib/adminToast";
 import ImageUploadField from "./ImageUploadField";
 
 export type ProjectFormValues = {
@@ -61,7 +62,6 @@ export default function ProjectForm({
   const [values, setValues] = useState(initial);
   const [slugTouched, setSlugTouched] = useState(mode === "edit");
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const setField = <K extends keyof ProjectFormValues>(
     key: K,
@@ -75,7 +75,6 @@ export default function ProjectForm({
       className="admin-form admin-stack"
       onSubmit={async (event) => {
         event.preventDefault();
-        setError(null);
         setPending(true);
 
         const payload = {
@@ -103,14 +102,11 @@ export default function ProjectForm({
           } else if (projectId) {
             await updateProject({ id: projectId, ...payload });
           }
+          adminToastSuccess("Projet enregistré.");
           router.push("/admin/projects");
           router.refresh();
         } catch (err) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Impossible d'enregistrer le projet.",
-          );
+          adminToastError(err, "Impossible d'enregistrer le projet.");
         } finally {
           setPending(false);
         }
@@ -290,7 +286,7 @@ export default function ProjectForm({
             disabled={pending}
             className="!w-auto"
           />
-          <span>Publie sur le site</span>
+          <span>Publié sur le site</span>
         </label>
       </div>
 
@@ -311,18 +307,12 @@ export default function ProjectForm({
         />
       </div>
 
-      {error ? (
-        <p role="alert" className="text-sm font-medium text-red-600">
-          {error}
-        </p>
-      ) : null}
-
       <div className="flex flex-wrap gap-2">
         <button type="submit" className="admin-btn-primary" disabled={pending}>
           {pending
             ? "Enregistrement..."
             : mode === "create"
-              ? "Creer le projet"
+              ? "Créer le projet"
               : "Enregistrer"}
         </button>
         <button

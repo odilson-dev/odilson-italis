@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
+import { adminToastError, adminToastSuccess } from "@/lib/adminToast";
 
 export default function ExperiencesList() {
   const experiences = useQuery(api.experiences.listAll);
@@ -14,8 +15,6 @@ export default function ExperiencesList() {
   const reorder = useMutation(api.experiences.reorder);
 
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
   if (experiences === undefined) {
     return <p className="text-sm text-[var(--admin-muted)]">Chargement...</p>;
@@ -25,9 +24,9 @@ export default function ExperiencesList() {
     <div className="admin-stack">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="admin-card-title">Experience</h2>
+          <h2 className="admin-card-title">Expérience</h2>
           <p className="admin-card-copy">
-            Gerer le parcours professionnel affiche sur le site.
+            Gérer le parcours professionnel affiché sur le site.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -38,49 +37,34 @@ export default function ExperiencesList() {
               disabled={busy}
               onClick={async () => {
                 setBusy(true);
-                setError(null);
-                setMessage(null);
                 try {
                   const result = await seedFromLocales({});
-                  setMessage(
+                  adminToastSuccess(
                     result.skipped
-                      ? "Des experiences existent deja."
-                      : `${result.inserted} experiences importees.`,
+                      ? "Des expériences existent déjà."
+                      : `${result.inserted} expériences importées.`,
                   );
                 } catch (err) {
-                  setError(
-                    err instanceof Error
-                      ? err.message
-                      : "Echec de l'import.",
-                  );
+                  adminToastError(err, "Échec de l'import.");
                 } finally {
                   setBusy(false);
                 }
               }}
             >
-              Importer les experiences actuelles
+              Importer les expériences actuelles
             </button>
           ) : null}
           <Link href="/admin/experience/new" className="admin-btn-primary">
-            Nouvelle experience
+            Nouvelle expérience
           </Link>
         </div>
       </div>
 
-      {message ? (
-        <p className="text-sm text-[var(--admin-muted)]">{message}</p>
-      ) : null}
-      {error ? (
-        <p role="alert" className="text-sm font-medium text-red-600">
-          {error}
-        </p>
-      ) : null}
-
       {experiences.length === 0 ? (
         <div className="admin-card">
           <p className="admin-card-copy">
-            Aucune experience pour le moment. Importez le contenu actuel ou
-            creez une entree.
+            Aucune expérience pour le moment. Importez le contenu actuel ou
+            créez une entrée.
           </p>
         </div>
       ) : (
@@ -113,7 +97,7 @@ export default function ExperiencesList() {
                           : "border border-[var(--admin-border)] text-[var(--admin-muted)]"
                       }`}
                     >
-                      {item.published ? "Publie" : "Brouillon"}
+                      {item.published ? "Publié" : "Brouillon"}
                     </span>
                     <span className="text-xs text-[var(--admin-muted)]">
                       ordre {item.order}
@@ -147,6 +131,9 @@ export default function ExperiencesList() {
                         setBusy(true);
                         try {
                           await reorder({ orderedIds: next });
+                          adminToastSuccess("Ordre mis à jour.");
+                        } catch (err) {
+                          adminToastError(err, "Impossible de reordonner.");
                         } finally {
                           setBusy(false);
                         }
@@ -168,6 +155,9 @@ export default function ExperiencesList() {
                         setBusy(true);
                         try {
                           await reorder({ orderedIds: next });
+                          adminToastSuccess("Ordre mis à jour.");
+                        } catch (err) {
+                          adminToastError(err, "Impossible de reordonner.");
                         } finally {
                           setBusy(false);
                         }
@@ -188,17 +178,13 @@ export default function ExperiencesList() {
                           return;
                         }
                         setBusy(true);
-                        setError(null);
                         try {
                           await removeExperience({
                             id: item._id as Id<"experiences">,
                           });
+                          adminToastSuccess("Suppression effectuee.");
                         } catch (err) {
-                          setError(
-                            err instanceof Error
-                              ? err.message
-                              : "Suppression impossible.",
-                          );
+                          adminToastError(err, "Suppression impossible.");
                         } finally {
                           setBusy(false);
                         }

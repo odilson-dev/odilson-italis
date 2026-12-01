@@ -3,6 +3,7 @@ import type { MutationCtx, QueryCtx } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
 import { v } from "convex/values";
 import { requireAdmin } from "./lib/auth";
+import { logActivity } from "./lib/activity";
 import { vLocalizedString } from "./lib/i18n";
 import {
   deleteStorageIfReplaced,
@@ -107,13 +108,28 @@ export const upsert = mutation({
         args.contactImageStorageId,
       );
       await ctx.db.patch(existing._id, { ...args, updatedAt: Date.now() });
+      await logActivity(ctx, {
+        action: "updated",
+        entityType: "siteSettings",
+        entityId: existing._id,
+        label: "Parametres du site",
+        href: "/admin/settings",
+      });
       return existing._id;
     }
-    return await ctx.db.insert("siteSettings", {
+    const id = await ctx.db.insert("siteSettings", {
       key: "default",
       ...args,
       updatedAt: Date.now(),
     });
+    await logActivity(ctx, {
+      action: "created",
+      entityType: "siteSettings",
+      entityId: id,
+      label: "Parametres du site",
+      href: "/admin/settings",
+    });
+    return id;
   },
 });
 
@@ -129,10 +145,18 @@ export const createSocial = mutation({
     if (existing) {
       throw new Error("Cette cle de reseau existe deja");
     }
-    return await ctx.db.insert("socialLinks", {
+    const id = await ctx.db.insert("socialLinks", {
       ...args,
       updatedAt: Date.now(),
     });
+    await logActivity(ctx, {
+      action: "created",
+      entityType: "socialLinks",
+      entityId: id,
+      label: args.label,
+      href: "/admin/settings",
+    });
+    return id;
   },
 });
 
@@ -154,6 +178,13 @@ export const updateSocial = mutation({
       throw new Error("Cette cle de reseau existe deja");
     }
     await ctx.db.patch(id, { ...args, updatedAt: Date.now() });
+    await logActivity(ctx, {
+      action: "updated",
+      entityType: "socialLinks",
+      entityId: id,
+      label: args.label,
+      href: "/admin/settings",
+    });
     return null;
   },
 });
@@ -166,10 +197,16 @@ export const removeSocial = mutation({
     const existing = await ctx.db.get(id);
     if (!existing) throw new Error("Lien social introuvable");
     await ctx.db.delete(id);
+    await logActivity(ctx, {
+      action: "deleted",
+      entityType: "socialLinks",
+      entityId: id,
+      label: existing.label,
+      href: "/admin/settings",
+    });
     return null;
   },
 });
-
 export const seedFromLocales = mutation({
   args: {},
   returns: v.object({
@@ -249,6 +286,14 @@ export const seedFromLocales = mutation({
       }
     }
 
+    if (settings || socials > 0) {
+      await logActivity(ctx, {
+        action: "seeded",
+        entityType: "siteSettings",
+        label: "Parametres et reseaux importes",
+        href: "/admin/settings",
+      });
+    }
     return { settings, socials, skipped: false };
   },
 });

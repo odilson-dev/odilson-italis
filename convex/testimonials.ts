@@ -3,6 +3,7 @@ import type { MutationCtx, QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { v } from "convex/values";
 import { requireAdmin } from "./lib/auth";
+import { logActivity } from "./lib/activity";
 import { vLocalizedString } from "./lib/i18n";
 import {
   deleteStorageIfReplaced,
@@ -182,10 +183,18 @@ export const create = mutation({
   handler: async (ctx, args) => {
     await requireAdmin(ctx);
     await assertSlugAvailable(ctx, args.slug);
-    return await ctx.db.insert("testimonials", {
+    const id = await ctx.db.insert("testimonials", {
       ...args,
       updatedAt: Date.now(),
     });
+    await logActivity(ctx, {
+      action: "created",
+      entityType: "testimonials",
+      entityId: id,
+      label: args.name,
+      href: `/admin/testimonials/${id}`,
+    });
+    return id;
   },
 });
 
@@ -211,6 +220,13 @@ export const update = mutation({
       ...args,
       updatedAt: Date.now(),
     });
+    await logActivity(ctx, {
+      action: "updated",
+      entityType: "testimonials",
+      entityId: id,
+      label: args.name,
+      href: `/admin/testimonials/${id}`,
+    });
     return null;
   },
 });
@@ -228,6 +244,13 @@ export const remove = mutation({
       await ctx.storage.delete(existing.imageStorageId);
     }
     await ctx.db.delete(id);
+    await logActivity(ctx, {
+      action: "deleted",
+      entityType: "testimonials",
+      entityId: id,
+      label: existing.name,
+      href: "/admin/testimonials",
+    });
     return null;
   },
 });
@@ -245,6 +268,12 @@ export const reorder = mutation({
       if (!existing) continue;
       await ctx.db.patch(id, { order: i, updatedAt: Date.now() });
     }
+    await logActivity(ctx, {
+      action: "reordered",
+      entityType: "testimonials",
+      label: "Temoignages reordonnes",
+      href: "/admin/testimonials",
+    });
     return null;
   },
 });
@@ -276,6 +305,12 @@ export const seedFromLocales = mutation({
       });
     }
 
+    await logActivity(ctx, {
+      action: "seeded",
+      entityType: "testimonials",
+      label: `${seedData.length} temoignages importes`,
+      href: "/admin/testimonials",
+    });
     return { inserted: seedData.length, skipped: false };
   },
 });

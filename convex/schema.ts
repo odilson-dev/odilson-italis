@@ -215,4 +215,33 @@ export default defineSchema({
     .index("by_receivedAt", ["receivedAt"])
     .index("by_resendEmailId", ["resendEmailId"])
     .index("by_fromEmail_and_receivedAt", ["fromEmail", "receivedAt"]),
+
+  adminActivity: defineTable({
+    action: v.string(), // created|updated|deleted|seeded|reordered|received
+    entityType: v.string(),
+    entityId: v.optional(v.string()),
+    label: v.string(),
+    href: v.optional(v.string()),
+    at: v.number(),
+  }).index("by_at", ["at"]),
+
+  analyticsDaily: defineTable({
+    day: v.string(), // YYYY-MM-DD UTC
+    pageviews: v.number(),
+    sessions: v.number(),
+    referrers: v.record(v.string(), v.number()),
+    countries: v.record(v.string(), v.number()),
+    devices: v.object({
+      mobile: v.number(),
+      tablet: v.number(),
+      desktop: v.number(),
+    }),
+    sections: v.record(v.string(), v.number()),
+    ctas: v.record(v.string(), v.number()),
+  }).index("by_day", ["day"]),
+
+  analyticsSessions: defineTable({
+    day: v.string(),
+    sessionId: v.string(),
+  }).index("by_day_and_sessionId", ["day", "sessionId"]),
 });

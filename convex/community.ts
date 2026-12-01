@@ -3,6 +3,7 @@ import type { MutationCtx, QueryCtx } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
 import { v } from "convex/values";
 import { requireAdmin } from "./lib/auth";
+import { logActivity } from "./lib/activity";
 import { vLocalizedString, vLocalizedStringList } from "./lib/i18n";
 import {
   deleteStorageIfReplaced,
@@ -145,10 +146,18 @@ export const createPhoto = mutation({
         }
       }
     }
-    return await ctx.db.insert("communityPhotos", {
+    const id = await ctx.db.insert("communityPhotos", {
       ...args,
       updatedAt: Date.now(),
     });
+    await logActivity(ctx, {
+      action: "created",
+      entityType: "communityPhotos",
+      entityId: id,
+      label: args.caption.fr || args.caption.en || "Photo",
+      href: `/admin/galery/photos/${id}`,
+    });
+    return id;
   },
 });
 
@@ -176,6 +185,13 @@ export const updatePhoto = mutation({
       args.imageStorageId,
     );
     await ctx.db.patch(id, { ...args, updatedAt: Date.now() });
+    await logActivity(ctx, {
+      action: "updated",
+      entityType: "communityPhotos",
+      entityId: id,
+      label: args.caption.fr || args.caption.en || "Photo",
+      href: `/admin/galery/photos/${id}`,
+    });
     return null;
   },
 });
@@ -191,6 +207,13 @@ export const removePhoto = mutation({
       await ctx.storage.delete(existing.imageStorageId);
     }
     await ctx.db.delete(id);
+    await logActivity(ctx, {
+      action: "deleted",
+      entityType: "communityPhotos",
+      entityId: id,
+      label: existing.caption.fr || existing.caption.en || "Photo",
+      href: "/admin/galery",
+    });
     return null;
   },
 });
@@ -205,10 +228,15 @@ export const reorderPhotos = mutation({
       if (!existing) continue;
       await ctx.db.patch(orderedIds[i], { order: i, updatedAt: Date.now() });
     }
+    await logActivity(ctx, {
+      action: "reordered",
+      entityType: "communityPhotos",
+      label: "Photos reordonnees",
+      href: "/admin/galery",
+    });
     return null;
   },
 });
-
 export const seedFromLocales = mutation({
   args: {},
   returns: v.object({
@@ -360,6 +388,14 @@ export const seedFromLocales = mutation({
       }
     }
 
+    if (highlight || photos > 0) {
+      await logActivity(ctx, {
+        action: "seeded",
+        entityType: "communityPhotos",
+        label: `Galerie: ${photos} photos importees`,
+        href: "/admin/galery",
+      });
+    }
     return { highlight, photos, skipped: false };
   },
 });

@@ -3,6 +3,7 @@ import type { MutationCtx, QueryCtx } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
 import { v } from "convex/values";
 import { requireAdmin } from "./lib/auth";
+import { logActivity } from "./lib/activity";
 import { vLocalizedString, vLocalizedStringList } from "./lib/i18n";
 import {
   deleteStorageIfReplaced,
@@ -156,13 +157,28 @@ export const upsertHero = mutation({
       .unique();
     if (existing) {
       await ctx.db.patch(existing._id, { ...args, updatedAt: Date.now() });
+      await logActivity(ctx, {
+        action: "updated",
+        entityType: "heroContent",
+        entityId: existing._id,
+        label: "Contenu hero",
+        href: "/admin/hero",
+      });
       return existing._id;
     }
-    return await ctx.db.insert("heroContent", {
+    const id = await ctx.db.insert("heroContent", {
       key: "default",
       ...args,
       updatedAt: Date.now(),
     });
+    await logActivity(ctx, {
+      action: "created",
+      entityType: "heroContent",
+      entityId: id,
+      label: "Contenu hero",
+      href: "/admin/hero",
+    });
+    return id;
   },
 });
 
@@ -182,13 +198,28 @@ export const upsertAbout = mutation({
         args.imageStorageId,
       );
       await ctx.db.patch(existing._id, { ...args, updatedAt: Date.now() });
+      await logActivity(ctx, {
+        action: "updated",
+        entityType: "aboutContent",
+        entityId: existing._id,
+        label: "Contenu A propos",
+        href: "/admin/about",
+      });
       return existing._id;
     }
-    return await ctx.db.insert("aboutContent", {
+    const id = await ctx.db.insert("aboutContent", {
       key: "default",
       ...args,
       updatedAt: Date.now(),
     });
+    await logActivity(ctx, {
+      action: "created",
+      entityType: "aboutContent",
+      entityId: id,
+      label: "Contenu A propos",
+      href: "/admin/about",
+    });
+    return id;
   },
 });
 
@@ -197,10 +228,18 @@ export const createHeroWord = mutation({
   returns: v.id("heroWords"),
   handler: async (ctx, args) => {
     await requireAdmin(ctx);
-    return await ctx.db.insert("heroWords", {
+    const id = await ctx.db.insert("heroWords", {
       ...args,
       updatedAt: Date.now(),
     });
+    await logActivity(ctx, {
+      action: "created",
+      entityType: "heroWords",
+      entityId: id,
+      label: args.text.fr || args.text.en,
+      href: "/admin/hero",
+    });
+    return id;
   },
 });
 
@@ -220,6 +259,13 @@ export const updateHeroWord = mutation({
       args.imageStorageId,
     );
     await ctx.db.patch(id, { ...args, updatedAt: Date.now() });
+    await logActivity(ctx, {
+      action: "updated",
+      entityType: "heroWords",
+      entityId: id,
+      label: args.text.fr || args.text.en,
+      href: "/admin/hero",
+    });
     return null;
   },
 });
@@ -235,6 +281,13 @@ export const removeHeroWord = mutation({
       await ctx.storage.delete(existing.imageStorageId);
     }
     await ctx.db.delete(id);
+    await logActivity(ctx, {
+      action: "deleted",
+      entityType: "heroWords",
+      entityId: id,
+      label: existing.text.fr || existing.text.en,
+      href: "/admin/hero",
+    });
     return null;
   },
 });
@@ -244,10 +297,18 @@ export const createCounter = mutation({
   returns: v.id("counterItems"),
   handler: async (ctx, args) => {
     await requireAdmin(ctx);
-    return await ctx.db.insert("counterItems", {
+    const id = await ctx.db.insert("counterItems", {
       ...args,
       updatedAt: Date.now(),
     });
+    await logActivity(ctx, {
+      action: "created",
+      entityType: "counterItems",
+      entityId: id,
+      label: args.label.fr || args.label.en,
+      href: "/admin/stats",
+    });
+    return id;
   },
 });
 
@@ -262,6 +323,13 @@ export const updateCounter = mutation({
     const existing = await ctx.db.get(id);
     if (!existing) throw new Error("Compteur introuvable");
     await ctx.db.patch(id, { ...args, updatedAt: Date.now() });
+    await logActivity(ctx, {
+      action: "updated",
+      entityType: "counterItems",
+      entityId: id,
+      label: args.label.fr || args.label.en,
+      href: "/admin/stats",
+    });
     return null;
   },
 });
@@ -274,10 +342,16 @@ export const removeCounter = mutation({
     const existing = await ctx.db.get(id);
     if (!existing) throw new Error("Compteur introuvable");
     await ctx.db.delete(id);
+    await logActivity(ctx, {
+      action: "deleted",
+      entityType: "counterItems",
+      entityId: id,
+      label: existing.label.fr || existing.label.en,
+      href: "/admin/stats",
+    });
     return null;
   },
 });
-
 /**
  * Idempotent seed for hero, about, rotating words, and counters.
  */
@@ -454,6 +528,14 @@ export const seedFromLocales = mutation({
       }
     }
 
+    if (hero || about || words > 0 || counters > 0) {
+      await logActivity(ctx, {
+        action: "seeded",
+        entityType: "editorial",
+        label: "Contenu editorial importe",
+        href: "/admin/hero",
+      });
+    }
     return { hero, about, words, counters, skipped: false };
   },
 });

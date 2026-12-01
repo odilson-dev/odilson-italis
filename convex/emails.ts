@@ -9,6 +9,7 @@ import {
 } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { requireAdmin } from "./lib/auth";
+import { logActivity } from "./lib/activity";
 import {
   CONTACT_COOLDOWN_MS,
   FORWARD_ADDRESS,
@@ -141,7 +142,7 @@ export const submitContact = mutation({
     const notifyTo = settings?.contactEmail?.trim() || FORWARD_ADDRESS;
 
     const now = Date.now();
-    await ctx.db.insert("inboxMessages", {
+    const inboxId = await ctx.db.insert("inboxMessages", {
       source: "contact_form",
       fromName: name,
       fromEmail: email,
@@ -153,6 +154,13 @@ export const submitContact = mutation({
       forwarded: false,
       receivedAt: now,
       updatedAt: now,
+    });
+    await logActivity(ctx, {
+      action: "received",
+      entityType: "inboxMessages",
+      entityId: inboxId,
+      label: `Contact: ${name}`,
+      href: "/admin/messages",
     });
 
     const notify = contactNotifyBodies({ name, email, message });
@@ -270,6 +278,13 @@ export const storeInbound = internalMutation({
       forwarded: false,
       receivedAt: now,
       updatedAt: now,
+    });
+    await logActivity(ctx, {
+      action: "received",
+      entityType: "inboxMessages",
+      entityId: id,
+      label: args.subject || "(sans objet)",
+      href: "/admin/messages",
     });
     return { id, created: true as const };
   },

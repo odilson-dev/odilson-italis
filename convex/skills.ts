@@ -3,6 +3,7 @@ import type { MutationCtx, QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { v } from "convex/values";
 import { requireAdmin } from "./lib/auth";
+import { logActivity } from "./lib/activity";
 import { vLocalizedString } from "./lib/i18n";
 import {
   deleteStorageIfReplaced,
@@ -193,7 +194,18 @@ export const createSkill = mutation({
   handler: async (ctx, args) => {
     await requireAdmin(ctx);
     await assertSkillSlug(ctx, args.slug);
-    return await ctx.db.insert("skills", { ...args, updatedAt: Date.now() });
+    const id = await ctx.db.insert("skills", {
+      ...args,
+      updatedAt: Date.now(),
+    });
+    await logActivity(ctx, {
+      action: "created",
+      entityType: "skills",
+      entityId: id,
+      label: args.name.fr || args.name.en || args.slug,
+      href: `/admin/skills/${id}`,
+    });
+    return id;
   },
 });
 
@@ -211,6 +223,13 @@ export const updateSkill = mutation({
       args.imageStorageId,
     );
     await ctx.db.patch(id, { ...args, updatedAt: Date.now() });
+    await logActivity(ctx, {
+      action: "updated",
+      entityType: "skills",
+      entityId: id,
+      label: args.name.fr || args.name.en || args.slug,
+      href: `/admin/skills/${id}`,
+    });
     return null;
   },
 });
@@ -224,6 +243,13 @@ export const removeSkill = mutation({
     if (!existing) throw new Error("Competence introuvable");
     if (existing.imageStorageId) await ctx.storage.delete(existing.imageStorageId);
     await ctx.db.delete(id);
+    await logActivity(ctx, {
+      action: "deleted",
+      entityType: "skills",
+      entityId: id,
+      label: existing.name.fr || existing.name.en || existing.slug,
+      href: "/admin/skills",
+    });
     return null;
   },
 });
@@ -238,6 +264,12 @@ export const reorderSkills = mutation({
       if (!existing) continue;
       await ctx.db.patch(orderedIds[i], { order: i, updatedAt: Date.now() });
     }
+    await logActivity(ctx, {
+      action: "reordered",
+      entityType: "skills",
+      label: "Competences reordonnees",
+      href: "/admin/skills",
+    });
     return null;
   },
 });
@@ -283,7 +315,18 @@ export const createAbility = mutation({
   handler: async (ctx, args) => {
     await requireAdmin(ctx);
     await assertAbilitySlug(ctx, args.slug);
-    return await ctx.db.insert("abilities", { ...args, updatedAt: Date.now() });
+    const id = await ctx.db.insert("abilities", {
+      ...args,
+      updatedAt: Date.now(),
+    });
+    await logActivity(ctx, {
+      action: "created",
+      entityType: "abilities",
+      entityId: id,
+      label: args.title.fr || args.title.en || args.slug,
+      href: `/admin/skills/abilities/${id}`,
+    });
+    return id;
   },
 });
 
@@ -301,6 +344,13 @@ export const updateAbility = mutation({
       args.imageStorageId,
     );
     await ctx.db.patch(id, { ...args, updatedAt: Date.now() });
+    await logActivity(ctx, {
+      action: "updated",
+      entityType: "abilities",
+      entityId: id,
+      label: args.title.fr || args.title.en || args.slug,
+      href: `/admin/skills/abilities/${id}`,
+    });
     return null;
   },
 });
@@ -314,6 +364,13 @@ export const removeAbility = mutation({
     if (!existing) throw new Error("Atout introuvable");
     if (existing.imageStorageId) await ctx.storage.delete(existing.imageStorageId);
     await ctx.db.delete(id);
+    await logActivity(ctx, {
+      action: "deleted",
+      entityType: "abilities",
+      entityId: id,
+      label: existing.title.fr || existing.title.en || existing.slug,
+      href: "/admin/skills",
+    });
     return null;
   },
 });
@@ -328,6 +385,12 @@ export const reorderAbilities = mutation({
       if (!existing) continue;
       await ctx.db.patch(orderedIds[i], { order: i, updatedAt: Date.now() });
     }
+    await logActivity(ctx, {
+      action: "reordered",
+      entityType: "abilities",
+      label: "Atouts reordonnes",
+      href: "/admin/skills",
+    });
     return null;
   },
 });
@@ -382,6 +445,14 @@ export const seedFromLocales = mutation({
       }
     }
 
+    if (skills > 0 || abilities > 0) {
+      await logActivity(ctx, {
+        action: "seeded",
+        entityType: "skills",
+        label: `${skills} competences, ${abilities} atouts importes`,
+        href: "/admin/skills",
+      });
+    }
     return { skills, abilities, skipped: false };
   },
 });

@@ -116,6 +116,7 @@ const About = () => {
                     {" "}
                     <a
                       href="#gallery"
+                      data-cta="about_community"
                       className="text-white font-bold underline-offset-2 hover:text-white-50 transition-colors"
                     >
                       {communityLink}
@@ -128,6 +129,7 @@ const About = () => {
             <div className="about-text mt-4">
               <a
                 href="#work"
+                data-cta="about_view_work"
                 className="inline-flex items-center gap-2 px-6 py-3 bg-white text-black rounded-lg font-semibold hover:bg-gray-200 transition-all duration-300"
               >
                 {viewWork}

@@ -3,6 +3,7 @@ import type { MutationCtx, QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { v } from "convex/values";
 import { requireAdmin } from "./lib/auth";
+import { logActivity } from "./lib/activity";
 import { vLocalizedString } from "./lib/i18n";
 
 const projectFields = {
@@ -162,10 +163,18 @@ export const create = mutation({
   handler: async (ctx, args) => {
     await requireAdmin(ctx);
     await assertSlugAvailable(ctx, args.slug);
-    return await ctx.db.insert("projects", {
+    const id = await ctx.db.insert("projects", {
       ...args,
       updatedAt: Date.now(),
     });
+    await logActivity(ctx, {
+      action: "created",
+      entityType: "projects",
+      entityId: id,
+      label: args.title.fr || args.title.en || args.slug,
+      href: `/admin/projects/${id}`,
+    });
+    return id;
   },
 });
 
@@ -196,6 +205,13 @@ export const update = mutation({
       ...args,
       updatedAt: Date.now(),
     });
+    await logActivity(ctx, {
+      action: "updated",
+      entityType: "projects",
+      entityId: id,
+      label: args.title.fr || args.title.en || args.slug,
+      href: `/admin/projects/${id}`,
+    });
     return null;
   },
 });
@@ -213,6 +229,13 @@ export const remove = mutation({
       await ctx.storage.delete(existing.imageStorageId);
     }
     await ctx.db.delete(id);
+    await logActivity(ctx, {
+      action: "deleted",
+      entityType: "projects",
+      entityId: id,
+      label: existing.title.fr || existing.title.en || existing.slug,
+      href: "/admin/projects",
+    });
     return null;
   },
 });
@@ -230,6 +253,12 @@ export const reorder = mutation({
       if (!existing) continue;
       await ctx.db.patch(id, { order: i, updatedAt: Date.now() });
     }
+    await logActivity(ctx, {
+      action: "reordered",
+      entityType: "projects",
+      label: "Projets reordonnes",
+      href: "/admin/projects",
+    });
     return null;
   },
 });
@@ -269,6 +298,12 @@ export const seedFromLocales = mutation({
       });
     }
 
+    await logActivity(ctx, {
+      action: "seeded",
+      entityType: "projects",
+      label: `${seedData.length} projets importes`,
+      href: "/admin/projects",
+    });
     return { inserted: seedData.length, skipped: false };
   },
 });

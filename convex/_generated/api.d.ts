@@ -8,15 +8,18 @@
  * @module
  */
 
+import type * as analytics from "../analytics.js";
 import type * as auth from "../auth.js";
 import type * as authLinkEmail from "../authLinkEmail.js";
 import type * as certifications from "../certifications.js";
 import type * as community from "../community.js";
+import type * as dashboard from "../dashboard.js";
 import type * as editorial from "../editorial.js";
 import type * as emails from "../emails.js";
 import type * as experiences from "../experiences.js";
 import type * as files from "../files.js";
 import type * as http from "../http.js";
+import type * as lib_activity from "../lib/activity.js";
 import type * as lib_auth from "../lib/auth.js";
 import type * as lib_email from "../lib/email.js";
 import type * as lib_i18n from "../lib/i18n.js";
@@ -35,15 +38,18 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  analytics: typeof analytics;
   auth: typeof auth;
   authLinkEmail: typeof authLinkEmail;
   certifications: typeof certifications;
   community: typeof community;
+  dashboard: typeof dashboard;
   editorial: typeof editorial;
   emails: typeof emails;
   experiences: typeof experiences;
   files: typeof files;
   http: typeof http;
+  "lib/activity": typeof lib_activity;
   "lib/auth": typeof lib_auth;
   "lib/email": typeof lib_email;
   "lib/i18n": typeof lib_i18n;

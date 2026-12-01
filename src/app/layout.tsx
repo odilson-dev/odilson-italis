@@ -3,6 +3,10 @@ import { Suspense } from "react";
 import Providers from "@/components/Providers";
 import { ConvexAuthNextjsServerProvider } from "@/lib/convexAuth";
 import "./globals.css";
+import { Geist } from "next/font/google";
+import { cn } from "@/lib/utils";
+
+const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://odilsonitalis.com";
@@ -99,7 +103,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning className={cn("font-sans", geist.variable)}>
       <body>
         <script
           type="application/ld+json"

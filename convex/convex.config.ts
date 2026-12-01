@@ -13,6 +13,8 @@ const app = defineApp({
     SENDER_EMAIL: v.optional(v.string()),
     SENDER_NAME: v.optional(v.string()),
     SITE_URL: v.optional(v.string()),
+    CLOUDFLARE_API_TOKEN: v.optional(v.string()),
+    CLOUDFLARE_ZONE_ID: v.optional(v.string()),
   },
 });
 

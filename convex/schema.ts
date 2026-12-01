@@ -244,4 +244,43 @@ export default defineSchema({
     day: v.string(),
     sessionId: v.string(),
   }).index("by_day_and_sessionId", ["day", "sessionId"]),
+
+  /** Daily traffic mirrored from Cloudflare GraphQL Analytics. */
+  cloudflareTrafficDaily: defineTable({
+    day: v.string(), // YYYY-MM-DD
+    pageViews: v.number(),
+    requests: v.number(),
+    uniques: v.number(),
+    bytes: v.number(),
+    threats: v.number(),
+    updatedAt: v.number(),
+  }).index("by_day", ["day"]),
+
+  /** Country breakdown snapshots by dashboard range (Cloudflare countryMap). */
+  cloudflareTrafficByCountry: defineTable({
+    range: v.union(
+      v.literal("today"),
+      v.literal("7d"),
+      v.literal("30d"),
+      v.literal("6m"),
+      v.literal("1y"),
+    ),
+    countries: v.array(
+      v.object({
+        country: v.string(),
+        requests: v.number(),
+        bytes: v.number(),
+        threats: v.number(),
+      }),
+    ),
+    updatedAt: v.number(),
+  }).index("by_range", ["range"]),
+
+  /** Singleton sync metadata for Cloudflare traffic. */
+  cloudflareTrafficMeta: defineTable({
+    key: v.literal("default"),
+    lastSyncedAt: v.number(),
+    lastError: v.union(v.string(), v.null()),
+    configured: v.boolean(),
+  }).index("by_key", ["key"]),
 });

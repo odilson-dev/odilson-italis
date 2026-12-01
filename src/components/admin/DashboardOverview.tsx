@@ -1,9 +1,21 @@
 "use client";
 
 import { useQuery } from "convex/react";
+import { Inbox, Mail } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { api } from "../../../convex/_generated/api";
+import CloudflareTrafficPanel from "@/components/admin/CloudflareTrafficPanel";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 
 function formatWhen(ts: number | null) {
   if (!ts) return "Aucun";
@@ -115,6 +127,35 @@ const modules = [
   },
 ];
 
+function MetricCard({
+  label,
+  value,
+  hint,
+  icon,
+}: {
+  label: string;
+  value: React.ReactNode;
+  hint?: string;
+  icon?: React.ReactNode;
+}) {
+  return (
+    <Card className="gap-3 py-4">
+      <CardHeader className="flex flex-row items-start justify-between gap-2 px-4 pb-0">
+        <CardDescription className="text-xs font-semibold tracking-wide uppercase">
+          {label}
+        </CardDescription>
+        {icon ? <span className="text-muted-foreground">{icon}</span> : null}
+      </CardHeader>
+      <CardContent className="px-4 pt-0">
+        <p className="text-3xl font-bold tracking-tight">{value}</p>
+        {hint ? (
+          <p className="text-muted-foreground mt-1 text-sm">{hint}</p>
+        ) : null}
+      </CardContent>
+    </Card>
+  );
+}
+
 export default function DashboardOverview() {
   const [now] = useState(() => Date.now());
   const data = useQuery(api.dashboard.getOverview, { now });
@@ -126,380 +167,445 @@ export default function DashboardOverview() {
   }, [data]);
 
   if (data === undefined) {
-    return <p className="text-sm text-[var(--admin-muted)]">Chargement...</p>;
+    return (
+      <div className="admin-stack">
+        <CloudflareTrafficPanel />
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-2">
+          {Array.from({ length: 2 }).map((_, index) => (
+            <Card key={index}>
+              <CardHeader>
+                <Skeleton className="h-4 w-24" />
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="h-8 w-16" />
+                <Skeleton className="mt-2 h-4 w-32" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    );
   }
 
   return (
     <div className="admin-stack">
-      <section className="admin-card">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="admin-card-title">Tableau de bord</h2>
-            <p className="admin-card-copy">
-              Vue d&apos;ensemble du contenu, des messages et du trafic du
-              portfolio.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Link href="/admin/messages" className="admin-btn-primary">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-semibold tracking-tight">
+            Tableau de bord
+          </h2>
+          <p className="text-muted-foreground mt-1 text-sm">
+            Trafic Cloudflare et activité du portfolio en un coup d&apos;œil.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild>
+            <Link href="/admin/messages">
               Messages
               {data.inbox.unread > 0 ? ` (${data.inbox.unread})` : ""}
             </Link>
-            <Link href="/" className="admin-btn-ghost" target="_blank">
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/" target="_blank">
               Site public
             </Link>
-          </div>
+          </Button>
         </div>
-      </section>
-
-      {/* 1. Inbox */}
-      <section className="admin-kpi-grid">
-        <article className="admin-card admin-kpi">
-          <p className="admin-kpi-label">Messages non lus</p>
-          <p className="admin-kpi-value">{data.inbox.unread}</p>
-          <Link href="/admin/messages" className="admin-kpi-link">
-            Ouvrir la boîte
-          </Link>
-        </article>
-        <article className="admin-card admin-kpi">
-          <p className="admin-kpi-label">Dernier message</p>
-          <p className="admin-kpi-value admin-kpi-value-sm">
-            {data.inbox.lastSubject ?? "Aucun"}
-          </p>
-          <p className="admin-card-copy">
-            {data.inbox.lastFromEmail
-              ? `${data.inbox.lastFromEmail} · ${formatWhen(data.inbox.lastReceivedAt)}`
-              : "Pas encore de message"}
-          </p>
-        </article>
-        <article className="admin-card admin-kpi">
-          <p className="admin-kpi-label">Contact (7 j)</p>
-          <p className="admin-kpi-value">{data.contactFunnel.week.total}</p>
-          <p className="admin-card-copy">
-            Formulaire {data.contactFunnel.week.contact_form} · Inbound{" "}
-            {data.contactFunnel.week.inbound}
-          </p>
-        </article>
-        <article className="admin-card admin-kpi">
-          <p className="admin-kpi-label">Visites (7 j)</p>
-          <p className="admin-kpi-value">{data.visits.pageviews7d}</p>
-          <p className="admin-card-copy">
-            {data.visits.sessions7d} session
-            {data.visits.sessions7d === 1 ? "" : "s"}
-          </p>
-        </article>
-      </section>
-
-      <div className="admin-dashboard-columns">
-        {/* 3. Attention */}
-        <section className="admin-card admin-stack">
-          <h3 className="admin-card-title">À traiter</h3>
-          {data.attention.length === 0 ? (
-            <p className="admin-card-copy">Rien d&apos;urgent pour le moment.</p>
-          ) : (
-            <ul className="admin-list">
-              {data.attention.slice(0, 12).map((item) => (
-                <li key={`${item.code}-${item.message}`} className="admin-list-item">
-                  <span
-                    className={`admin-severity admin-severity-${item.severity}`}
-                  >
-                    {item.severity === "high"
-                      ? "Élevé"
-                      : item.severity === "medium"
-                        ? "Moyen"
-                        : "Faible"}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="admin-list-title">{item.message}</p>
-                    <Link href={item.href} className="admin-kpi-link">
-                      Corriger
-                    </Link>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        {/* 7. Checklist */}
-        <section className="admin-card admin-stack">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="admin-card-title">Checklist du site</h3>
-            {checklistScore ? (
-              <span className="text-sm text-[var(--admin-muted)]">
-                {checklistScore.ok}/{checklistScore.total}
-              </span>
-            ) : null}
-          </div>
-          <ul className="admin-list">
-            {data.checklist.map((item) => (
-              <li key={item.id} className="admin-list-item">
-                <span
-                  className={`admin-check ${item.ok ? "is-ok" : "is-bad"}`}
-                  aria-hidden
-                >
-                  {item.ok ? "OK" : "!"}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="admin-list-title">{item.label}</p>
-                  {item.href && !item.ok ? (
-                    <Link href={item.href} className="admin-kpi-link">
-                      Compléter
-                    </Link>
-                  ) : null}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
       </div>
 
-      {/* 2. Inventory */}
-      <section className="admin-card admin-stack">
-        <h3 className="admin-card-title">Inventaire du contenu</h3>
-        <div className="admin-table-wrap">
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>Module</th>
-                <th>Publiés</th>
-                <th>Brouillons</th>
-                <th>Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.inventory.map((row) => (
-                <tr key={row.key}>
-                  <td>
-                    <Link href={row.href} className="admin-kpi-link">
-                      {row.label}
-                    </Link>
-                  </td>
-                  <td>{row.published}</td>
-                  <td>{row.draft}</td>
-                  <td>{row.total}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+      <CloudflareTrafficPanel />
 
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-2">
+        <MetricCard
+          label="Messages non lus"
+          value={data.inbox.unread}
+          hint={
+            data.inbox.lastSubject
+              ? `Dernier: ${data.inbox.lastSubject}`
+              : "Aucun message"
+          }
+          icon={<Inbox className="size-4" />}
+        />
+        <MetricCard
+          label="Contact (7 j)"
+          value={data.contactFunnel.week.total}
+          hint={`Formulaire ${data.contactFunnel.week.contact_form} · Email ${data.contactFunnel.week.inbound}`}
+          icon={<Mail className="size-4" />}
+        />
+      </div>
+
+      {/* Attention + checklist */}
       <div className="admin-dashboard-columns">
-        {/* 4. Recent activity */}
-        <section className="admin-card admin-stack">
-          <h3 className="admin-card-title">Activité récente</h3>
-          {data.recentActivity.length === 0 ? (
-            <p className="admin-card-copy">Aucune activité récente.</p>
-          ) : (
+        <Card>
+          <CardHeader>
+            <CardTitle>À traiter</CardTitle>
+            <CardDescription>
+              Points qui demandent une action rapide.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {data.attention.length === 0 ? (
+              <p className="text-muted-foreground text-sm">
+                Rien d&apos;urgent pour le moment.
+              </p>
+            ) : (
+              <ul className="admin-list">
+                {data.attention.slice(0, 12).map((item) => (
+                  <li
+                    key={`${item.code}-${item.message}`}
+                    className="admin-list-item"
+                  >
+                    <Badge
+                      variant={
+                        item.severity === "high"
+                          ? "destructive"
+                          : item.severity === "medium"
+                            ? "warning"
+                            : "secondary"
+                      }
+                    >
+                      {item.severity === "high"
+                        ? "Élevé"
+                        : item.severity === "medium"
+                          ? "Moyen"
+                          : "Faible"}
+                    </Badge>
+                    <div className="min-w-0 flex-1">
+                      <p className="admin-list-title">{item.message}</p>
+                      <Button asChild variant="link" className="h-auto px-0">
+                        <Link href={item.href}>Corriger</Link>
+                      </Button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between gap-2">
+            <div>
+              <CardTitle>Checklist du site</CardTitle>
+              <CardDescription>État de publication du portfolio.</CardDescription>
+            </div>
+            {checklistScore ? (
+              <Badge variant="outline">
+                {checklistScore.ok}/{checklistScore.total}
+              </Badge>
+            ) : null}
+          </CardHeader>
+          <CardContent>
             <ul className="admin-list">
-              {data.recentActivity.map((item, index) => (
-                <li
-                  key={`${item.entityType}-${item.at}-${index}`}
-                  className="admin-list-item"
-                >
+              {data.checklist.map((item) => (
+                <li key={item.id} className="admin-list-item">
+                  <Badge variant={item.ok ? "success" : "destructive"}>
+                    {item.ok ? "OK" : "!"}
+                  </Badge>
                   <div className="min-w-0 flex-1">
-                    <p className="admin-list-title">
-                      {formatAction(item.action)} · {item.label}
-                    </p>
-                    <p className="admin-card-copy">
-                      {item.entityType} · {formatWhen(item.at)}
-                    </p>
-                    {item.href ? (
-                      <Link href={item.href} className="admin-kpi-link">
-                        Voir
-                      </Link>
+                    <p className="admin-list-title">{item.label}</p>
+                    {item.href && !item.ok ? (
+                      <Button asChild variant="link" className="h-auto px-0">
+                        <Link href={item.href}>Compléter</Link>
+                      </Button>
                     ) : null}
                   </div>
                 </li>
               ))}
             </ul>
-          )}
-        </section>
-
-        {/* 5 + 6 funnel + stats sync */}
-        <section className="admin-stack">
-          <article className="admin-card admin-stack">
-            <h3 className="admin-card-title">Entonnoir contact</h3>
-            <div className="admin-mini-grid">
-              <div>
-                <p className="admin-kpi-label">7 jours</p>
-                <p className="admin-kpi-value admin-kpi-value-sm">
-                  {data.contactFunnel.week.total}
-                </p>
-                <p className="admin-card-copy">
-                  Formulaire {data.contactFunnel.week.contact_form} · Email{" "}
-                  {data.contactFunnel.week.inbound}
-                </p>
-              </div>
-              <div>
-                <p className="admin-kpi-label">30 jours</p>
-                <p className="admin-kpi-value admin-kpi-value-sm">
-                  {data.contactFunnel.month.total}
-                </p>
-                <p className="admin-card-copy">
-                  Formulaire {data.contactFunnel.month.contact_form} · Email{" "}
-                  {data.contactFunnel.month.inbound}
-                </p>
-              </div>
-            </div>
-          </article>
-
-          <article className="admin-card admin-stack">
-            <h3 className="admin-card-title">Sync des statistiques publiques</h3>
-            <p className="admin-card-copy">
-              Projets publiés: {data.statsSync.publishedProjects}
-            </p>
-            {data.statsSync.counterItems.length === 0 ? (
-              <p className="admin-card-copy">Aucun compteur publié.</p>
-            ) : (
-              <ul className="admin-list">
-                {data.statsSync.counterItems.map((counter) => (
-                  <li key={counter.labelFr} className="admin-list-item">
-                    <p className="admin-list-title">
-                      {counter.value}
-                      {counter.suffix} {counter.labelFr}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {data.statsSync.hint ? (
-              <p className="admin-warning">{data.statsSync.hint}</p>
-            ) : (
-              <p className="admin-card-copy">
-                Aucun écart détecté entre compteurs et projets publiés.
-              </p>
-            )}
-            <Link href="/admin/stats" className="admin-kpi-link">
-              Modifier les stats
-            </Link>
-          </article>
-        </section>
+          </CardContent>
+        </Card>
       </div>
 
-      {/* 8. Visits */}
-      <section className="admin-card admin-stack">
-        <h3 className="admin-card-title">Trafic (30 jours)</h3>
-        <div className="admin-kpi-grid">
-          <div>
-            <p className="admin-kpi-label">Pages vues</p>
-            <p className="admin-kpi-value admin-kpi-value-sm">
-              {data.visits.pageviews30d}
-            </p>
-          </div>
-          <div>
-            <p className="admin-kpi-label">Sessions</p>
-            <p className="admin-kpi-value admin-kpi-value-sm">
-              {data.visits.sessions30d}
-            </p>
-          </div>
-          <div>
-            <p className="admin-kpi-label">Appareils</p>
-            <p className="admin-card-copy">
-              Mobile {data.visits.devices.mobile} · Tablette{" "}
-              {data.visits.devices.tablet} · Desktop{" "}
-              {data.visits.devices.desktop}
-            </p>
-          </div>
-        </div>
-        <div className="admin-dashboard-columns">
-          <div>
-            <p className="admin-kpi-label">Top référents</p>
-            {data.visits.topReferrers.length === 0 ? (
-              <p className="admin-card-copy">Pas encore de données.</p>
-            ) : (
-              <ul className="admin-list">
-                {data.visits.topReferrers.map((row) => (
-                  <li key={row.name} className="admin-list-item">
-                    <p className="admin-list-title">
-                      {row.name} · {row.count}
-                    </p>
-                  </li>
+      {/* Inventory */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Inventaire du contenu</CardTitle>
+          <CardDescription>
+            Publiés, brouillons et totaux par module.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="admin-table-wrap">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>Module</th>
+                  <th>Publiés</th>
+                  <th>Brouillons</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.inventory.map((row) => (
+                  <tr key={row.key}>
+                    <td>
+                      <Button asChild variant="link" className="h-auto px-0">
+                        <Link href={row.href}>{row.label}</Link>
+                      </Button>
+                    </td>
+                    <td>{row.published}</td>
+                    <td>{row.draft}</td>
+                    <td>{row.total}</td>
+                  </tr>
                 ))}
-              </ul>
-            )}
+              </tbody>
+            </table>
           </div>
-          <div>
-            <p className="admin-kpi-label">Top pays</p>
-            {data.visits.topCountries.length === 0 ? (
-              <p className="admin-card-copy">
-                Pas encore de données. En local le pays est souvent ZZ
-                (inconnu). En production Cloudflare renseigne le code pays.
-              </p>
-            ) : (
-              <ul className="admin-list">
-                {data.visits.topCountries.map((row) => (
-                  <li key={row.name} className="admin-list-item">
-                    <p className="admin-list-title">
-                      {row.name} · {row.count}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </div>
-      </section>
+        </CardContent>
+      </Card>
 
       <div className="admin-dashboard-columns">
-        {/* 9. Sections */}
-        <section className="admin-card admin-stack">
-          <h3 className="admin-card-title">Engagement par section</h3>
-          {data.sections.length === 0 ? (
-            <p className="admin-card-copy">
-              Aucune section suivie pour le moment. Ouvrez le site public pour
-              commencer à collecter.
-            </p>
-          ) : (
-            <ul className="admin-list">
-              {data.sections.map((row) => (
-                <li key={row.id} className="admin-list-item">
-                  <p className="admin-list-title">
-                    {sectionLabel(row.id)} · {row.count}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        <Card>
+          <CardHeader>
+            <CardTitle>Activité récente</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {data.recentActivity.length === 0 ? (
+              <p className="text-muted-foreground text-sm">
+                Aucune activité récente.
+              </p>
+            ) : (
+              <ul className="admin-list">
+                {data.recentActivity.map((item, index) => (
+                  <li
+                    key={`${item.entityType}-${item.at}-${index}`}
+                    className="admin-list-item"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="admin-list-title">
+                        {formatAction(item.action)} · {item.label}
+                      </p>
+                      <p className="text-muted-foreground text-sm">
+                        {item.entityType} · {formatWhen(item.at)}
+                      </p>
+                      {item.href ? (
+                        <Button asChild variant="link" className="h-auto px-0">
+                          <Link href={item.href}>Voir</Link>
+                        </Button>
+                      ) : null}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
 
-        {/* 10. CTAs */}
-        <section className="admin-card admin-stack">
-          <h3 className="admin-card-title">Clics CTA</h3>
-          {data.ctas.length === 0 ? (
-            <p className="admin-card-copy">
-              Aucun clic CTA enregistré. Les boutons du site public sont
-              instrumentés via data-cta.
-            </p>
-          ) : (
-            <ul className="admin-list">
-              {data.ctas.map((row) => (
-                <li key={row.id} className="admin-list-item">
-                  <p className="admin-list-title">
-                    {ctaLabel(row.id)} · {row.count}
+        <div className="admin-stack">
+          <Card>
+            <CardHeader>
+              <CardTitle>Entonnoir contact</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="admin-mini-grid">
+                <div>
+                  <p className="text-muted-foreground text-xs font-semibold uppercase">
+                    7 jours
                   </p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+                  <p className="text-2xl font-bold">
+                    {data.contactFunnel.week.total}
+                  </p>
+                  <p className="text-muted-foreground text-sm">
+                    Formulaire {data.contactFunnel.week.contact_form} · Email{" "}
+                    {data.contactFunnel.week.inbound}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-muted-foreground text-xs font-semibold uppercase">
+                    30 jours
+                  </p>
+                  <p className="text-2xl font-bold">
+                    {data.contactFunnel.month.total}
+                  </p>
+                  <p className="text-muted-foreground text-sm">
+                    Formulaire {data.contactFunnel.month.contact_form} · Email{" "}
+                    {data.contactFunnel.month.inbound}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Sync des statistiques publiques</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <p className="text-sm">
+                Projets publiés: {data.statsSync.publishedProjects}
+              </p>
+              {data.statsSync.counterItems.length === 0 ? (
+                <p className="text-muted-foreground text-sm">
+                  Aucun compteur publié.
+                </p>
+              ) : (
+                <ul className="admin-list">
+                  {data.statsSync.counterItems.map((counter) => (
+                    <li key={counter.labelFr} className="admin-list-item">
+                      <p className="admin-list-title">
+                        {counter.value}
+                        {counter.suffix} {counter.labelFr}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {data.statsSync.hint ? (
+                <p className="admin-warning">{data.statsSync.hint}</p>
+              ) : (
+                <p className="text-muted-foreground text-sm">
+                  Aucun écart détecté entre compteurs et projets publiés.
+                </p>
+              )}
+              <Button asChild variant="outline" size="sm">
+                <Link href="/admin/stats">Modifier les stats</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
       </div>
 
-      {/* Module shortcuts */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Trafic site (suivi interne, 30 jours)</CardTitle>
+          <CardDescription>
+            Analytics first-party (pages, sessions, CTA, sections).
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div className="rounded-lg border p-3">
+              <p className="text-muted-foreground text-xs font-semibold uppercase">
+                Pages vues
+              </p>
+              <p className="mt-1 text-2xl font-bold">
+                {data.visits.pageviews30d}
+              </p>
+            </div>
+            <div className="rounded-lg border p-3">
+              <p className="text-muted-foreground text-xs font-semibold uppercase">
+                Sessions
+              </p>
+              <p className="mt-1 text-2xl font-bold">
+                {data.visits.sessions30d}
+              </p>
+            </div>
+            <div className="rounded-lg border p-3">
+              <p className="text-muted-foreground text-xs font-semibold uppercase">
+                Appareils
+              </p>
+              <p className="text-muted-foreground mt-2 text-sm">
+                Mobile {data.visits.devices.mobile} · Tablette{" "}
+                {data.visits.devices.tablet} · Desktop{" "}
+                {data.visits.devices.desktop}
+              </p>
+            </div>
+          </div>
+          <div className="admin-dashboard-columns">
+            <div>
+              <p className="mb-2 text-sm font-medium">Top référents</p>
+              {data.visits.topReferrers.length === 0 ? (
+                <p className="text-muted-foreground text-sm">
+                  Pas encore de données.
+                </p>
+              ) : (
+                <ul className="admin-list">
+                  {data.visits.topReferrers.map((row) => (
+                    <li key={row.name} className="admin-list-item">
+                      <p className="admin-list-title">
+                        {row.name} · {row.count}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div>
+              <p className="mb-2 text-sm font-medium">Top pays</p>
+              {data.visits.topCountries.length === 0 ? (
+                <p className="text-muted-foreground text-sm">
+                  Pas encore de données. En local le pays est souvent ZZ.
+                </p>
+              ) : (
+                <ul className="admin-list">
+                  {data.visits.topCountries.map((row) => (
+                    <li key={row.name} className="admin-list-item">
+                      <p className="admin-list-title">
+                        {row.name} · {row.count}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="admin-dashboard-columns">
+        <Card>
+          <CardHeader>
+            <CardTitle>Engagement par section</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {data.sections.length === 0 ? (
+              <p className="text-muted-foreground text-sm">
+                Aucune section suivie pour le moment.
+              </p>
+            ) : (
+              <ul className="admin-list">
+                {data.sections.map((row) => (
+                  <li key={row.id} className="admin-list-item">
+                    <p className="admin-list-title">
+                      {sectionLabel(row.id)} · {row.count}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Clics CTA</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {data.ctas.length === 0 ? (
+              <p className="text-muted-foreground text-sm">
+                Aucun clic CTA enregistré.
+              </p>
+            ) : (
+              <ul className="admin-list">
+                {data.ctas.map((row) => (
+                  <li key={row.id} className="admin-list-item">
+                    <p className="admin-list-title">
+                      {ctaLabel(row.id)} · {row.count}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
       <section className="admin-stack">
-        <h3 className="admin-card-title">Modules</h3>
+        <h3 className="text-lg font-semibold">Modules</h3>
         <div className="admin-grid">
           {modules.map((module) => (
-            <article key={module.title} className="admin-card">
-              <h4 className="admin-card-title">{module.title}</h4>
-              <p className="admin-card-copy">{module.description}</p>
-              <div className="admin-card-actions">
-                <Link href={module.href} className="admin-btn-ghost">
-                  Ouvrir
-                </Link>
-              </div>
-            </article>
+            <Card key={module.title}>
+              <CardHeader>
+                <CardTitle>{module.title}</CardTitle>
+                <CardDescription>{module.description}</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button asChild variant="outline" size="sm">
+                  <Link href={module.href}>Ouvrir</Link>
+                </Button>
+              </CardContent>
+            </Card>
           ))}
         </div>
       </section>

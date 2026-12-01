@@ -63,5 +63,10 @@
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.46.4",
     "wrangler": "^4.168.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "@opennextjs/aws>cookie": "0.7.2"
+    }
   }
 }

@@ -1,6 +1,6 @@
 import { mutation, query } from "./_generated/server";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
-import type { Doc } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import { v } from "convex/values";
 import { requireAdmin } from "./lib/auth";
 import { logActivity } from "./lib/activity";
@@ -123,6 +123,85 @@ export const createPhoto = mutation({
       href: `/admin/galery/photos/${id}`,
     });
     return id;
+  },
+});
+
+const batchPhotoItem = v.object({
+  alt: vLocalizedString,
+  caption: vLocalizedString,
+  imageStorageId: v.id("_storage"),
+  featured: v.boolean(),
+  published: v.boolean(),
+});
+
+/** Create several gallery photos in one mutation (orders auto-assigned). */
+export const createPhotos = mutation({
+  args: {
+    photos: v.array(batchPhotoItem),
+  },
+  returns: v.object({
+    count: v.number(),
+    ids: v.array(v.id("communityPhotos")),
+  }),
+  handler: async (ctx, args) => {
+    await requireAdmin(ctx);
+    if (args.photos.length === 0) {
+      throw new Error("Aucune photo à ajouter");
+    }
+    if (args.photos.length > 20) {
+      throw new Error("Maximum 20 photos par lot");
+    }
+
+    const existing = await ctx.db.query("communityPhotos").collect();
+    let nextOrder = existing.reduce(
+      (max, photo) => Math.max(max, photo.order),
+      -1,
+    ) + 1;
+
+    const anyFeatured = args.photos.some((photo) => photo.featured);
+    if (anyFeatured) {
+      for (const photo of existing) {
+        if (photo.featured) {
+          await ctx.db.patch(photo._id, { featured: false });
+        }
+      }
+    }
+
+    const now = Date.now();
+    const ids: Id<"communityPhotos">[] = [];
+    let featuredAssigned = false;
+
+    for (const photo of args.photos) {
+      const featured = photo.featured && !featuredAssigned;
+      if (featured) featuredAssigned = true;
+
+      const id = await ctx.db.insert("communityPhotos", {
+        alt: photo.alt,
+        caption: photo.caption,
+        imageStorageId: photo.imageStorageId,
+        featured,
+        order: nextOrder,
+        published: photo.published,
+        updatedAt: now,
+      });
+      nextOrder += 1;
+      ids.push(id);
+    }
+
+    await logActivity(ctx, {
+      action: "created",
+      entityType: "communityPhotos",
+      entityId: ids[0],
+      label:
+        ids.length === 1
+          ? args.photos[0].caption.fr ||
+            args.photos[0].caption.en ||
+            "Photo"
+          : `${ids.length} photos ajoutées`,
+      href: "/admin/galery",
+    });
+
+    return { count: ids.length, ids };
   },
 });
 

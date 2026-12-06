@@ -58,7 +58,7 @@ export default function GalleryManager() {
             </button>
           ) : null}
           <Link href="/admin/galery/photos/new" className="admin-btn-primary">
-            Nouvelle photo
+            Ajouter des photos
           </Link>
         </div>
       </div>
@@ -89,11 +89,6 @@ export default function GalleryManager() {
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="admin-card-title">{photo.caption.fr}</h3>
-                  {photo.featured ? (
-                    <span className="rounded-full bg-black px-2 py-0.5 text-xs font-semibold text-white">
-                      Mise en avant
-                    </span>
-                  ) : null}
                   <span
                     className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
                       photo.published

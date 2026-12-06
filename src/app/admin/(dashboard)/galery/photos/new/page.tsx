@@ -3,7 +3,7 @@ import Link from "next/link";
 import CommunityPhotoForm from "@/components/admin/CommunityPhotoForm";
 
 export const metadata: Metadata = {
-  title: "Nouvelle photo | Admin",
+  title: "Nouvelles photos | Admin",
   robots: { index: false, follow: false },
 };
 
@@ -17,7 +17,11 @@ export default function NewGalleryPhotoPage() {
         >
           Retour à la galerie
         </Link>
-        <h2 className="mt-2 admin-card-title">Nouvelle photo</h2>
+        <h2 className="mt-2 admin-card-title">Nouvelles photos</h2>
+        <p className="admin-muted">
+          Ajoutez une ou plusieurs images. Légende et texte alternatif sont
+          optionnels.
+        </p>
       </div>
       <CommunityPhotoForm
         mode="create"

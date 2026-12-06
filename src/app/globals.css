@@ -1651,6 +1651,81 @@ body:has(.admin-shell) {
   margin-bottom: 0.25rem;
 }
 
+.admin-gallery-upload-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.75rem;
+}
+
+.admin-gallery-upload-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+  border: 1px solid var(--admin-border);
+  border-radius: 0.75rem;
+  padding: 0.55rem;
+  background: var(--admin-hover);
+}
+
+.admin-gallery-upload-item img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  background: var(--admin-surface);
+}
+
+.admin-gallery-upload-name {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--admin-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-upload-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.admin-upload-progress-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+.admin-upload-progress-file {
+  color: var(--admin-muted);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-upload-progress-track {
+  height: 0.45rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--admin-hover);
+  border: 1px solid var(--admin-border);
+}
+
+.admin-upload-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--admin-accent);
+  transition: width 0.2s ease;
+}
+
 .admin-inbox-reply textarea {
   min-height: 8rem;
 }

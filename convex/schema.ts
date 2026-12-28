@@ -37,6 +37,7 @@ export default defineSchema({
     logoStorageId: v.optional(v.id("_storage")),
     logoUrl: v.optional(v.string()),
     logoBgColor: v.optional(v.string()),
+    projectUrl: v.optional(v.string()),
     order: v.number(),
     published: v.boolean(),
     updatedAt: v.number(),

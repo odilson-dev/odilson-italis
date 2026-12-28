@@ -21,9 +21,32 @@ const experienceFields = {
   logoStorageId: v.optional(v.id("_storage")),
   logoUrl: v.optional(v.string()),
   logoBgColor: v.optional(v.string()),
+  projectUrl: v.optional(v.string()),
   order: v.number(),
   published: v.boolean(),
 };
+
+function normalizeProjectUrl(value: string | undefined): string | undefined {
+  const trimmed = value?.trim();
+  if (!trimmed) return undefined;
+
+  const candidate = /^https?:\/\//i.test(trimmed)
+    ? trimmed
+    : `https://${trimmed}`;
+
+  let parsed: URL;
+  try {
+    parsed = new URL(candidate);
+  } catch {
+    throw new Error("URL du projet invalide");
+  }
+
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new Error("URL du projet invalide");
+  }
+
+  return parsed.href.replace(/\/+$/, "");
+}
 
 async function withResolvedMedia(
   ctx: QueryCtx | MutationCtx,
@@ -31,6 +54,7 @@ async function withResolvedMedia(
 ) {
   return {
     ...experience,
+    projectUrl: experience.projectUrl?.replace(/\/+$/, ""),
     resolvedImageUrl: await resolveStorageOrUrl(
       ctx,
       experience.imageStorageId,
@@ -201,6 +225,7 @@ export const create = mutation({
     await assertSlugAvailable(ctx, args.slug);
     const id = await ctx.db.insert("experiences", {
       ...args,
+      projectUrl: normalizeProjectUrl(args.projectUrl),
       updatedAt: Date.now(),
     });
     await logActivity(ctx, {
@@ -241,6 +266,7 @@ export const update = mutation({
 
     await ctx.db.patch(id, {
       ...args,
+      projectUrl: normalizeProjectUrl(args.projectUrl),
       updatedAt: Date.now(),
     });
     await logActivity(ctx, {

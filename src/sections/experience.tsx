@@ -3,18 +3,28 @@
 import Image from "next/image";
 
 import { useGSAP } from "@gsap/react";
+import { useQuery } from "convex/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useQuery } from "convex/react";
 
+import { api } from "../../convex/_generated/api";
 import GlowCard from "../components/GlowCard";
 import TitleHeader from "../components/TitleHeader";
 import { useLocale } from "../i18n/LocaleContext";
-import { api } from "../../convex/_generated/api";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
+
+const isHttpUrl = (value: string | undefined): value is string => {
+  if (!value) return false;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+};
 
 const Experience = () => {
   const { t, locale } = useLocale();
@@ -25,13 +35,13 @@ const Experience = () => {
     review: item.review[locale] || item.review.en,
     title: item.title[locale] || item.title.en,
     date: item.date[locale] || item.date.en,
-    responsibilities:
-      item.responsibilities[locale]?.length
-        ? item.responsibilities[locale]
-        : item.responsibilities.en,
+    responsibilities: item.responsibilities[locale]?.length
+      ? item.responsibilities[locale]
+      : item.responsibilities.en,
     imgPath: item.resolvedImageUrl ?? "/images/logos/creaticshub_2.png",
     logoPath: item.resolvedLogoUrl ?? "/images/logos/creaticshub_1.png",
     logoBgColor: item.logoBgColor,
+    projectUrl: isHttpUrl(item.projectUrl) ? item.projectUrl : undefined,
   }));
 
   useGSAP(
@@ -140,10 +150,13 @@ const Experience = () => {
                           />
                         </div>
                         <div>
-                          <h1 className="font-semibold text-3xl">{card.title}</h1>
+                          <h1 className="font-semibold text-3xl">
+                            {card.title}
+                          </h1>
                           <p className="my-5 text-white-50">
                             🗓️&nbsp;{card.date}
                           </p>
+
                           <p className="text-[#839CB5] italic">
                             {t.experience.responsibilities}
                           </p>
@@ -154,6 +167,16 @@ const Experience = () => {
                               </li>
                             ))}
                           </ul>
+                          {card.projectUrl ? (
+                            <a
+                              href={card.projectUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="mt-5 inline-block break-all text-lg font-bold text-white underline underline-offset-4 hover:text-white-50"
+                            >
+                              {card.projectUrl}
+                            </a>
+                          ) : null}
                         </div>
                       </div>
                     </div>

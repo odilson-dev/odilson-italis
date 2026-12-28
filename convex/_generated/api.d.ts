@@ -32,6 +32,7 @@ import type * as lib_media from "../lib/media.js";
 import type * as projects from "../projects.js";
 import type * as sendEmails from "../sendEmails.js";
 import type * as settings from "../settings.js";
+import type * as showcaseLogos from "../showcaseLogos.js";
 import type * as skills from "../skills.js";
 import type * as testimonials from "../testimonials.js";
 import type * as users from "../users.js";
@@ -67,6 +68,7 @@ declare const fullApi: ApiFromModules<{
   projects: typeof projects;
   sendEmails: typeof sendEmails;
   settings: typeof settings;
+  showcaseLogos: typeof showcaseLogos;
   skills: typeof skills;
   testimonials: typeof testimonials;
   users: typeof users;

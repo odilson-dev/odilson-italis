@@ -1533,6 +1533,43 @@ body:has(.admin-shell) {
   background: var(--admin-hover);
 }
 
+.admin-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 1.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-hover);
+  padding: 0;
+}
+
+.admin-switch.is-on {
+  background: var(--admin-accent);
+  border-color: var(--admin-accent);
+}
+
+.admin-switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.admin-switch-thumb {
+  position: absolute;
+  top: 0.15rem;
+  left: 0.15rem;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 999px;
+  background: var(--admin-surface);
+  transition: transform 0.2s ease;
+}
+
+.admin-switch.is-on .admin-switch-thumb {
+  transform: translateX(1.15rem);
+  background: var(--admin-accent-contrast);
+}
+
 .admin-theme-toggle {
   gap: 0.45rem;
 }

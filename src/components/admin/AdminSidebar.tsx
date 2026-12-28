@@ -5,6 +5,7 @@ import {
   Award,
   BarChart3,
   Briefcase,
+  Building2,
   FileText,
   FolderKanban,
   Inbox,
@@ -49,6 +50,7 @@ const navItems: NavItem[] = [
   { href: "/admin/stats", label: "Statistiques", icon: BarChart3 },
   { href: "/admin/projects", label: "Projets", icon: FolderKanban },
   { href: "/admin/experience", label: "Expérience", icon: Briefcase },
+  { href: "/admin/logos", label: "Logos", icon: Building2 },
   {
     href: "/admin/testimonials",
     label: "Témoignages",

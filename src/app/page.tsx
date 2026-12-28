@@ -1,4 +1,5 @@
 import AnimatedCounter from "@/components/AnimatedCounter";
+import LogoShowcase from "@/components/LogoShowCase";
 import NavBar from "@/components/NavBar";
 import SiteAnalytics from "@/components/SiteAnalytics";
 import About from "@/sections/About";
@@ -23,6 +24,7 @@ export default function HomePage() {
       <About />
       <AnimatedCounter />
       <AppShowcase />
+      <LogoShowcase />
       <FeatureCards />
       <Experience />
       <TechStack />

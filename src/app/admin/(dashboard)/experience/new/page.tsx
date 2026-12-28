@@ -38,6 +38,7 @@ export default function NewExperiencePage() {
           logoUrl: null,
           resolvedLogoUrl: null,
           logoBgColor: "",
+          projectUrl: "",
           order: 0,
           published: true,
         }}

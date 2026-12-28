@@ -25,6 +25,7 @@ export type ExperienceFormValues = {
   logoUrl: string | null;
   resolvedLogoUrl: string | null;
   logoBgColor: string;
+  projectUrl: string;
   order: number;
   published: boolean;
 };
@@ -93,6 +94,7 @@ export default function ExperienceForm({
           logoStorageId: values.logoStorageId ?? undefined,
           logoUrl: values.logoUrl ?? undefined,
           logoBgColor: values.logoBgColor.trim() || undefined,
+          projectUrl: values.projectUrl.trim() || undefined,
           order: Number(values.order) || 0,
           published: values.published,
         };
@@ -178,6 +180,18 @@ export default function ExperienceForm({
               disabled={pending}
             />
           </div>
+        </div>
+
+        <div>
+          <label htmlFor="projectUrl">URL du projet (optionnel)</label>
+          <input
+            id="projectUrl"
+            type="url"
+            value={values.projectUrl}
+            onChange={(event) => setField("projectUrl", event.target.value)}
+            placeholder="https://"
+            disabled={pending}
+          />
         </div>
 
         <div className="grid gap-5 md:grid-cols-2">

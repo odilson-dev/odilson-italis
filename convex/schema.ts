@@ -37,12 +37,31 @@ export default defineSchema({
     logoStorageId: v.optional(v.id("_storage")),
     logoUrl: v.optional(v.string()),
     logoBgColor: v.optional(v.string()),
+    projectUrl: v.optional(v.string()),
     order: v.number(),
     published: v.boolean(),
     updatedAt: v.number(),
   })
     .index("by_order", ["order"])
     .index("by_slug", ["slug"]),
+
+  showcaseLogos: defineTable({
+    slug: v.string(),
+    name: v.string(),
+    imageStorageId: v.optional(v.id("_storage")),
+    imageUrl: v.optional(v.string()),
+    order: v.number(),
+    published: v.boolean(),
+    updatedAt: v.number(),
+  })
+    .index("by_order", ["order"])
+    .index("by_slug", ["slug"]),
+
+  showcaseLogoSettings: defineTable({
+    key: v.literal("default"),
+    showColors: v.boolean(),
+    updatedAt: v.number(),
+  }).index("by_key", ["key"]),
 
   testimonials: defineTable({
     slug: v.string(),

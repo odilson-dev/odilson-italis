@@ -64,6 +64,7 @@ export default function EditExperiencePage({
           logoUrl: experience.logoUrl ?? null,
           resolvedLogoUrl: experience.resolvedLogoUrl,
           logoBgColor: experience.logoBgColor ?? "",
+          projectUrl: experience.projectUrl ?? "",
           order: experience.order,
           published: experience.published,
         }}

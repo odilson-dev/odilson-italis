@@ -60,7 +60,7 @@ export const metadata: Metadata = {
     site: "@odilsonDev",
   },
   icons: {
-    icon: "/images/profile.png",
+    icon: "/images/favicon.png",
   },
   other: {
     "theme-color": "#000000",
